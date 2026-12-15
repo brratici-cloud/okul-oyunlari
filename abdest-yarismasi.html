@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdest Bilgi Yarışması</title>
+<style>
+  :root {
+    --yesil: #164838;
+    --yesil2: #1f5e4a;
+    --altin: #d6ac52;
+    --krem: #faf4e4;
+    --metin: #1d2b26;
+    --kirmizi: #b3412f;
+    --gri: #6b7a74;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--krem);
+    color: var(--metin);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .kart {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(22, 72, 56, .15);
+    overflow: hidden;
+    align-self: flex-start;
+  }
+  .ust {
+    background: var(--yesil);
+    color: var(--krem);
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--altin);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .ust h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  .ust .konu { font-size: 13px; opacity: .85; margin-top: 2px; }
+  .rozet {
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(214, 172, 82, .7);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .govde { padding: 24px; }
+  .ekran { display: none; }
+  .ekran.aktif { display: block; }
+
+  /* Giriş ekranı */
+  .giris { text-align: center; padding: 10px 0 6px; }
+  .giris svg { width: 84px; height: 84px; }
+  .giris h2 { color: var(--yesil); font-size: 26px; margin: 12px 0 6px; }
+  .giris p { color: var(--gri); margin: 0 0 18px; }
+  .kurallar {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto 22px;
+    max-width: 420px;
+    text-align: left;
+    display: grid;
+    gap: 10px;
+  }
+  .not { font-size: 13px; color: var(--gri); font-style: italic; margin: -8px 0 18px !important; }
+  .kurallar li {
+    background: var(--krem);
+    border-left: 4px solid var(--altin);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  /* Butonlar */
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+  }
+  .btn:focus-visible, .secenek:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); }
+  .btn-ana:hover { background: var(--yesil2); transform: translateY(-1px); }
+  .btn-joker { background: #fff; color: var(--yesil); border: 2px dashed var(--altin); padding: 10px 18px; }
+  .btn-joker:hover:not(:disabled) { background: var(--krem); }
+  .btn-joker:disabled { opacity: .45; cursor: default; }
+
+  /* Oyun ekranı */
+  .bilgi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gri);
+    margin-bottom: 8px;
+  }
+  .sure-yazi { color: var(--yesil); }
+  .sure-kutu { height: 8px; background: #eee6d2; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  #sureCubuk { height: 100%; width: 100%; background: var(--altin); transition: width .2s linear, background .3s; }
+  #sureCubuk.az { background: var(--kirmizi); }
+  .soru { font-size: 21px; line-height: 1.4; font-weight: 700; margin: 0 0 18px; color: var(--yesil); }
+  .secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .secenek {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 14px 16px;
+    border: 2px solid #e3dcc8;
+    border-radius: 12px;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+    color: var(--metin);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .secenek:hover:not(:disabled) { border-color: var(--yesil2); background: #f3f8f5; transform: translateY(-1px); }
+  .secenek:disabled { cursor: default; }
+  .harf {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--krem);
+    color: var(--yesil);
+    border: 1px solid var(--altin);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+  .secenek.dogru { background: #e3f3e9; border-color: #2e8b57; }
+  .secenek.dogru .harf { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+  .secenek.yanlis { background: #fbe9e6; border-color: var(--kirmizi); }
+  .secenek.yanlis .harf { background: var(--kirmizi); border-color: var(--kirmizi); color: #fff; }
+  .secenek.elendi { opacity: .35; text-decoration: line-through; }
+  .geribildirim { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: 15px; line-height: 1.45; }
+  .geribildirim.iyi { display: block; background: #e3f3e9; color: #1f5e3b; }
+  .geribildirim.kotu { display: block; background: #fbe9e6; color: #8a2f21; }
+  .alt-satir { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* Sonuç ekranı */
+  .sonuc { text-align: center; }
+  .puan-daire {
+    width: 140px;
+    height: 140px;
+    margin: 6px auto 14px;
+    border-radius: 50%;
+    background: var(--yesil);
+    color: var(--krem);
+    border: 6px solid var(--altin);
+    display: grid;
+    place-content: center;
+  }
+  .puan-daire strong { font-size: 40px; line-height: 1; }
+  .puan-daire span { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .sonuc h2 { color: var(--yesil); margin: 0 0 4px; font-size: 24px; }
+  .sonuc .ozet { color: var(--gri); margin: 0 0 18px; font-weight: 600; }
+  .tekrar { text-align: left; margin: 0 0 20px; }
+  .tekrar h3 { font-size: 16px; color: var(--yesil); margin: 0 0 10px; }
+  .tekrar ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+  .t-soru { font-weight: 600; }
+  .t-cevap { font-size: 14px; color: var(--gri); margin-top: 2px; }
+  .t-cevap b { color: #2e8b57; }
+
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+
+  @media (max-width: 560px) {
+    body { padding: 8px; }
+    .govde { padding: 18px; }
+    .secenekler { grid-template-columns: 1fr; }
+    .soru { font-size: 18px; }
+    .ust h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="kart">
+  <header class="ust">
+    <div>
+      <h1 id="baslik">Abdest Bilgi Yarışması</h1>
+      <div class="konu" id="konu"></div>
+    </div>
+    <div class="rozet" id="puan">Puan: 0</div>
+  </header>
+
+  <div class="govde">
+    <!-- Giriş -->
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#164838" stroke="#d6ac52" stroke-width="5"/>
+        <path d="M50 20 C50 20 29 46 29 60 A21 21 0 0 0 71 60 C71 46 50 20 50 20 Z" fill="#faf4e4"/>
+        <path d="M40 60 A11 11 0 0 0 50 71" fill="none" stroke="#d6ac52" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h2>Hazır mısın?</h2>
+      <p>Bilgini sına, en yüksek puanı topla!</p>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not" hidden></p>
+      <button class="btn btn-ana" id="basla" type="button">Yarışmaya Başla</button>
+    </section>
+
+    <!-- Oyun -->
+    <section class="ekran" id="oyun">
+      <div class="bilgi">
+        <span id="soruNo">Soru 1 / 10</span>
+        <span class="sure-yazi">⏱ <span id="sure">20</span> sn</span>
+      </div>
+      <div class="sure-kutu"><div id="sureCubuk"></div></div>
+      <h2 class="soru" id="soruMetni"></h2>
+      <div class="secenekler" id="secenekler"></div>
+      <div class="geribildirim" id="geribildirim" aria-live="polite"></div>
+      <div class="alt-satir">
+        <button class="btn btn-joker" id="joker" type="button">Yarı Yarıya Jokeri</button>
+        <button class="btn btn-ana" id="sonraki" type="button" hidden>Sonraki soru →</button>
+      </div>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="ekran sonuc" id="sonuc">
+      <div class="puan-daire"><strong id="sonucPuan">0</strong><span>puan</span></div>
+      <h2 id="sonucMesaj"></h2>
+      <p class="ozet" id="sonucDogru"></p>
+      <div class="tekrar" id="tekrarKutu">
+        <h3>Gözden geçirelim</h3>
+        <ol id="tekrarListe"></ol>
+      </div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  SORULARI VE AYARLARI BURADAN DÜZENLEYİN
+//  - "dogru" satırına doğru cevabı yazın.
+//  - "yanlislar" satırına üç yanlış seçeneği yazın.
+//  - Seçeneklerin yeri her oyunda kendiliğinden karışır.
+//  - Her sorunun sonunda virgül olmasına dikkat edin.
+// =====================================================================
+const AYARLAR = {
+  baslik: "Abdest Bilgi Yarışması",
+  konu: "Ortaokul • Din Kültürü ve Ahlak Bilgisi",
+  not: "Sorular Hanefi mezhebine göre hazırlanmıştır.",
+  soruSayisi: 10,   // Her oyunda kaç soru sorulsun?
+  sure: 25          // Her soru için kaç saniye?
+};
+
+const SORULAR = [
+  {
+    soru: "Abdestin kaç farzı vardır?",
+    dogru: "4",
+    yanlislar: ["3", "5", "6"],
+    aciklama: "Abdestin dört farzı: yüzü yıkamak, kolları dirseklerle birlikte yıkamak, başın dörtte birini meshetmek, ayakları topuklarla birlikte yıkamak."
+  },
+  {
+    soru: "Aşağıdakilerden hangisi abdestin sünnetlerindendir?",
+    dogru: "Ağza ve buruna su vermek",
+    yanlislar: ["Yüzü yıkamak", "Kolları dirseklerle birlikte yıkamak", "Ayakları topuklarla birlikte yıkamak"],
+    aciklama: "Diğer seçeneklerin hepsi abdestin farzlarındandır. Ağza ve buruna su vermek ise sünnettir."
+  },
+  {
+    soru: "Abdest alırken kollar nereye kadar yıkanır?",
+    dogru: "Dirseklerle birlikte",
+    yanlislar: ["Bileklere kadar", "Omuzlara kadar", "Sadece eller yıkanır"],
+    aciklama: "Kolları dirseklerle birlikte yıkamak abdestin farzlarındandır."
+  },
+  {
+    soru: "Abdest alırken ayaklar nasıl yıkanır?",
+    dogru: "Topuk kemikleriyle birlikte",
+    yanlislar: ["Sadece parmaklar yıkanır", "Sadece ayak tabanları yıkanır", "Dizlere kadar yıkanır"],
+    aciklama: "Ayakları topuk kemikleriyle birlikte yıkamak abdestin farzlarındandır."
+  },
+  {
+    soru: "Abdestte aşağıdakilerden hangisi meshedilir?",
+    dogru: "Baş",
+    yanlislar: ["Yüz", "Kollar", "Eller"],
+    aciklama: "Başın en az dörtte birini meshetmek abdestin farzlarındandır."
+  },
+  {
+    soru: "\"Mesh\" ne demektir?",
+    dogru: "Islak eli bir yere sürmek",
+    yanlislar: ["Bir organı üç kez yıkamak", "Organları havluyla kurulamak", "Parmak aralarını sabunlamak"],
+    aciklama: "Abdestte başı meshetmek, ıslak eli başın üzerine sürmek demektir."
+  },
+  {
+    soru: "Abdestin farzları Kur'an-ı Kerim'de hangi surede bildirilmiştir?",
+    dogru: "Mâide suresi",
+    yanlislar: ["Fâtiha suresi", "İhlâs suresi", "Yâsîn suresi"],
+    aciklama: "Abdestin farzları Mâide suresinin 6. ayetinde bildirilmiştir."
+  },
+  {
+    soru: "Aşağıdaki ibadetlerden hangisini yerine getirmek için abdestli olmak gerekir?",
+    dogru: "Namaz kılmak",
+    yanlislar: ["Dua etmek", "Oruç tutmak", "Zekât vermek"],
+    aciklama: "Abdest, namazın şartlarındandır. Abdestsiz kılınan namaz geçerli olmaz."
+  },
+  {
+    soru: "Kur'an-ı Kerim'e (Mushaf'a) dokunmak için ne gerekir?",
+    dogru: "Abdestli olmak",
+    yanlislar: ["Oruçlu olmak", "Hafız olmak", "Cuma günü olması"],
+    aciklama: "Mushaf'a abdestsiz dokunulmaz. Ancak abdestsiz de ezberden Kur'an okunabilir."
+  },
+  {
+    soru: "Aşağıdakilerden hangisi abdesti bozar?",
+    dogru: "Tuvalet ihtiyacını gidermek",
+    yanlislar: ["Su içmek", "Kitap okumak", "Gülümsemek"],
+    aciklama: "Vücuttan kan veya irin çıkıp akması, ağız dolusu kusmak, uzanarak uyumak ve bayılmak da abdesti bozar."
+  },
+  {
+    soru: "Aşağıdakilerden hangisi abdesti bozmaz?",
+    dogru: "Terlemek",
+    yanlislar: ["Uzanarak uyumak", "Bayılmak", "Ağız dolusu kusmak"],
+    aciklama: "Ter abdesti bozmaz. Diğer seçeneklerin hepsi abdesti bozan durumlardır."
+  },
+  {
+    soru: "Su bulunamadığında veya kullanılamadığında abdest yerine ne yapılır?",
+    dogru: "Teyemmüm",
+    yanlislar: ["Gusül", "Mesh", "Hiçbir şey yapılmaz"],
+    aciklama: "Teyemmüm, temiz toprak veya toprak cinsinden bir şeyle yapılır."
+  },
+  {
+    soru: "Abdest alırken organları üçer kez yıkamanın hükmü nedir?",
+    dogru: "Sünnet",
+    yanlislar: ["Farz", "Haram", "Mekruh"],
+    aciklama: "Organları bir kez yıkamak farzdır. Üçer kez yıkamak ise sünnettir."
+  },
+  {
+    soru: "Peygamberimiz (s.a.v.) \"Namazın anahtarı ...\" buyurmuştur. Boşluğa ne gelmelidir?",
+    dogru: "temizliktir",
+    yanlislar: ["sabırdır", "ezandır", "sadakadır"],
+    aciklama: "Peygamberimiz, namaza temizlikle yani abdestle başlandığını bu sözüyle öğretmiştir."
+  },
+  {
+    soru: "Abdest alırken suyu nasıl kullanmalıyız?",
+    dogru: "İsraf etmeden, ihtiyaç kadar",
+    yanlislar: ["Musluğu sonuna kadar açarak", "Her organı on kez yıkayarak", "Abdest bitene kadar musluğu kapatmadan"],
+    aciklama: "Peygamberimiz, akan bir nehirden abdest alırken bile suyu israf etmemeyi öğütlemiştir."
+  },
+  {
+    soru: "Abdest almaya başlarken ilk olarak ne yapılır?",
+    dogru: "Niyet edilir ve besmele çekilir",
+    yanlislar: ["Ayaklar yıkanır", "Baş meshedilir", "Kulaklar meshedilir"],
+    aciklama: "Niyet edip besmeleyle başladıktan sonra eller bileklere kadar yıkanır."
+  },
+  {
+    soru: "Abdest alırken en son hangisi yapılır?",
+    dogru: "Ayakları yıkamak",
+    yanlislar: ["Yüzü yıkamak", "Kolları yıkamak", "Başı meshetmek"],
+    aciklama: "Abdest; önce sağ, sonra sol ayağın topuklarla birlikte yıkanmasıyla tamamlanır."
+  },
+];
+// =====================================================================
+//  Bu çizginin altındaki kodu değiştirmenize gerek yok.
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const HARFLER = "ABCDEF";
+let sorular = [], sira = 0, puan = 0, dogruSayisi = 0;
+let jokerKullanildi = false, cevaplandi = false, kalan = 0, sayac = null, kayit = [];
+
+function karistir(dizi) {
+  const a = dizi.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function ekranGoster(id) {
+  document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id));
+}
+
+function secenekButonlari() {
+  return [...document.querySelectorAll(".secenek")];
+}
+
+function puanYaz() {
+  $("#puan").textContent = "Puan: " + puan;
+}
+
+function hazirla() {
+  document.title = AYARLAR.baslik;
+  $("#baslik").textContent = AYARLAR.baslik;
+  $("#konu").textContent = AYARLAR.konu;
+  const adet = Math.min(AYARLAR.soruSayisi, SORULAR.length);
+  const kurallar = [
+    "📋 " + adet + " soru, her biri 4 seçenekli",
+    "⏱ Her soru için " + AYARLAR.sure + " saniyen var",
+    "⭐ Doğru cevap 10 puan, hızlı cevaba bonus puan",
+    "🎯 Bir kez \"Yarı Yarıya\" jokeri kullanabilirsin"
+  ];
+  if (AYARLAR.not) {
+    $("#not").textContent = AYARLAR.not;
+    $("#not").hidden = false;
+  }
+  const ul = $("#kurallar");
+  ul.innerHTML = "";
+  kurallar.forEach(k => {
+    const li = document.createElement("li");
+    li.textContent = k;
+    ul.appendChild(li);
+  });
+}
+
+function basla() {
+  const adet = Math.min(AYARLAR.soruSayisi, SORULAR.length);
+  sorular = karistir(SORULAR).slice(0, adet).map(s => ({
+    ...s,
+    secenekler: karistir([s.dogru, ...s.yanlislar])
+  }));
+  sira = 0; puan = 0; dogruSayisi = 0; kayit = [];
+  jokerKullanildi = false;
+  const j = $("#joker");
+  j.textContent = "Yarı Yarıya Jokeri";
+  puanYaz();
+  ekranGoster("oyun");
+  soruGoster();
+}
+
+function soruGoster() {
+  cevaplandi = false;
+  const s = sorular[sira];
+  $("#soruNo").textContent = "Soru " + (sira + 1) + " / " + sorular.length;
+  $("#soruMetni").textContent = s.soru;
+  const kutu = $("#secenekler");
+  kutu.innerHTML = "";
+  s.secenekler.forEach((metin, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "secenek";
+    const harf = document.createElement("span");
+    harf.className = "harf";
+    harf.textContent = HARFLER[i];
+    const yazi = document.createElement("span");
+    yazi.textContent = metin;
+    b.append(harf, yazi);
+    b.addEventListener("click", () => cevapla(i));
+    kutu.appendChild(b);
+  });
+  const g = $("#geribildirim");
+  g.className = "geribildirim";
+  g.textContent = "";
+  $("#sonraki").hidden = true;
+  $("#joker").disabled = jokerKullanildi;
+  zamanlayiciBaslat();
+}
+
+function zamanlayiciBaslat() {
+  clearInterval(sayac);
+  const toplam = AYARLAR.sure * 1000;
+  const bitis = Date.now() + toplam;
+  const guncelle = () => {
+    const ms = Math.max(0, bitis - Date.now());
+    kalan = Math.ceil(ms / 1000);
+    $("#sure").textContent = kalan;
+    const cubuk = $("#sureCubuk");
+    cubuk.style.width = (ms / toplam * 100) + "%";
+    cubuk.classList.toggle("az", kalan <= 5);
+    if (ms <= 0) {
+      clearInterval(sayac);
+      cevapla(-1);
+    }
+  };
+  guncelle();
+  sayac = setInterval(guncelle, 200);
+}
+
+function geribildirimYaz(iyi, kalin, metin) {
+  const g = $("#geribildirim");
+  g.className = "geribildirim " + (iyi ? "iyi" : "kotu");
+  g.textContent = "";
+  const b = document.createElement("strong");
+  b.textContent = kalin + " ";
+  g.append(b, document.createTextNode(metin));
+}
+
+function cevapla(i) {
+  if (cevaplandi) return;
+  cevaplandi = true;
+  clearInterval(sayac);
+  const s = sorular[sira];
+  const dogruIndex = s.secenekler.indexOf(s.dogru);
+  secenekButonlari().forEach((b, k) => {
+    b.disabled = true;
+    if (k === dogruIndex) b.classList.add("dogru");
+    else if (k === i) b.classList.add("yanlis");
+  });
+  const aciklama = s.aciklama || "";
+  if (i === dogruIndex) {
+    const kazanilan = 10 + Math.floor(kalan / 2);
+    puan += kazanilan;
+    dogruSayisi++;
+    geribildirimYaz(true, "Doğru! +" + kazanilan + " puan.", aciklama);
+  } else if (i === -1) {
+    geribildirimYaz(false, "Süre doldu! Doğru cevap: " + s.dogru + ".", aciklama);
+  } else {
+    geribildirimYaz(false, "Yanlış. Doğru cevap: " + s.dogru + ".", aciklama);
+  }
+  kayit.push({ soru: s.soru, dogru: s.dogru, verilen: i >= 0 ? s.secenekler[i] : null, basarili: i === dogruIndex });
+  puanYaz();
+  $("#joker").disabled = true;
+  const btn = $("#sonraki");
+  btn.textContent = sira === sorular.length - 1 ? "Sonuçları gör" : "Sonraki soru →";
+  btn.hidden = false;
+  btn.focus();
+}
+
+function jokerKullan() {
+  if (jokerKullanildi || cevaplandi) return;
+  jokerKullanildi = true;
+  const s = sorular[sira];
+  const dogruIndex = s.secenekler.indexOf(s.dogru);
+  const butonlar = secenekButonlari();
+  const yanlislar = karistir(butonlar.map((b, k) => k).filter(k => k !== dogruIndex));
+  yanlislar.slice(0, Math.max(0, yanlislar.length - 1)).forEach(k => {
+    butonlar[k].disabled = true;
+    butonlar[k].classList.add("elendi");
+  });
+  const j = $("#joker");
+  j.disabled = true;
+  j.textContent = "Joker kullanıldı";
+}
+
+function sonraki() {
+  if (sira < sorular.length - 1) {
+    sira++;
+    soruGoster();
+  } else {
+    bitir();
+  }
+}
+
+function bitir() {
+  clearInterval(sayac);
+  ekranGoster("sonuc");
+  $("#sonucPuan").textContent = puan;
+  $("#sonucDogru").textContent = sorular.length + " sorudan " + dogruSayisi + " doğru";
+  const oran = dogruSayisi / sorular.length;
+  $("#sonucMesaj").textContent =
+    oran === 1 ? "Muhteşem! Hepsini bildin 🏆" :
+    oran >= 0.7 ? "Harika bir sonuç! 🌟" :
+    oran >= 0.4 ? "Güzel! Biraz tekrarla daha iyisi gelir 👍" :
+    "Pes etmek yok, bir daha dene! 💪";
+  const liste = $("#tekrarListe");
+  liste.innerHTML = "";
+  const hatalar = kayit.filter(k => !k.basarili);
+  $("#tekrarKutu").hidden = hatalar.length === 0;
+  hatalar.forEach(k => {
+    const li = document.createElement("li");
+    const soru = document.createElement("div");
+    soru.className = "t-soru";
+    soru.textContent = k.soru;
+    const cevap = document.createElement("div");
+    cevap.className = "t-cevap";
+    const dogru = document.createElement("b");
+    dogru.textContent = k.dogru;
+    cevap.append("Doğru cevap: ", dogru, k.verilen ? " • Senin cevabın: " + k.verilen : " • Süre doldu");
+    li.append(soru, cevap);
+    liste.appendChild(li);
+  });
+  $("#yeniden").focus();
+}
+
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif")) return;
+  const tuslar = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+  const k = tuslar[(e.key || "").toLowerCase()];
+  if (k !== undefined && !cevaplandi) {
+    const b = secenekButonlari()[k];
+    if (b && !b.disabled) cevapla(k);
+  } else if (e.key === "Enter" && cevaplandi && document.activeElement !== $("#sonraki")) {
+    sonraki();
+  }
+});
+
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+$("#sonraki").addEventListener("click", sonraki);
+$("#joker").addEventListener("click", jokerKullan);
+hazirla();
+</script>
+</body>
+</html>
