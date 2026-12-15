@@ -276,12 +276,17 @@ function yuvarlakKare(x, y, w, h, r) {
 
 function satirla(metin, maxG, font) {
   ctx.font = font;
-  const kelimeler = metin.split(" ");
+  // Kelimeler boşluktan, gerekirse tireden bölünür.
+  const parcalar = [];
+  metin.split(" ").forEach(k => {
+    const p = k.split("-");
+    p.forEach((x, i) => parcalar.push({ t: x + (i < p.length - 1 ? "-" : ""), bosluk: i === 0 }));
+  });
   const satirlar = [];
   let s = "";
-  for (const k of kelimeler) {
-    const deneme = s ? s + " " + k : k;
-    if (ctx.measureText(deneme).width > maxG && s) { satirlar.push(s); s = k; }
+  for (const pc of parcalar) {
+    const deneme = s ? s + (pc.bosluk ? " " : "") + pc.t : pc.t;
+    if (ctx.measureText(deneme).width > maxG && s) { satirlar.push(s); s = pc.t; }
     else s = deneme;
   }
   if (s) satirlar.push(s);
@@ -420,9 +425,15 @@ function kapiCiz(n, y) {
   ctx.fillStyle = dolgu; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = cizgi; ctx.stroke();
   // Seçenek yazısı
-  const boyut = Math.max(11, Math.min(15, serit / 7.5));
-  const font = "700 " + boyut + "px Segoe UI, Arial, sans-serif";
-  let satirlar = satirla(secenekler[n], w - 10, font);
+  // Yazı kapıya sığana kadar küçültülür.
+  let boyut = Math.max(11, Math.min(15, serit / 7.5)), font, satirlar;
+  for (;;) {
+    font = "700 " + boyut + "px Segoe UI, Arial, sans-serif";
+    satirlar = satirla(secenekler[n], w - 10, font);
+    const enGenis = Math.max(...satirlar.map(s => ctx.measureText(s).width));
+    if ((enGenis <= w - 8 && satirlar.length <= 3) || boyut <= 8) break;
+    boyut -= 1;
+  }
   if (satirlar.length > 3) satirlar = satirlar.slice(0, 3);
   ctx.fillStyle = yazi; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const toplam = satirlar.length * boyut * 1.15;
