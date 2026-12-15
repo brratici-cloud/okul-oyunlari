@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namaz Labirenti</title>
+<style>
+  :root {
+    --yesil: #164838;
+    --yesil2: #1f5e4a;
+    --altin: #d6ac52;
+    --krem: #faf4e4;
+    --metin: #1d2b26;
+    --kirmizi: #b3412f;
+    --gri: #6b7a74;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--krem);
+    color: var(--metin);
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kart {
+    width: 100%;
+    max-width: 640px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(22, 72, 56, .15);
+    overflow: hidden;
+    align-self: flex-start;
+  }
+  .ust {
+    background: var(--yesil);
+    color: var(--krem);
+    padding: 14px 20px;
+    border-bottom: 4px solid var(--altin);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .ust h1 { font-size: 19px; margin: 0; }
+  .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .rozet {
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(214, 172, 82, .7);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .govde { padding: 18px 20px 20px; }
+  .ekran { display: none; }
+  .ekran.aktif { display: block; }
+
+  /* Giriş */
+  .giris { text-align: center; padding: 6px 0; }
+  .giris svg { width: 84px; height: 84px; }
+  .giris h2 { color: var(--yesil); font-size: 24px; margin: 10px 0 6px; }
+  .giris p { color: var(--gri); margin: 0 0 16px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 18px; max-width: 440px; text-align: left; display: grid; gap: 8px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
+  .not { font-size: 13px; color: var(--gri); font-style: italic; margin: -6px 0 16px !important; }
+
+  /* Butonlar */
+  .btn { font: inherit; font-weight: 700; font-size: 16px; border: none; border-radius: 12px; padding: 12px 24px; cursor: pointer; }
+  .btn:focus-visible, .secenek:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); }
+  .btn-ana:hover { background: var(--yesil2); }
+  .btn-geri { background: var(--kirmizi); color: #fff; }
+
+  /* Oyun */
+  .durum { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: var(--gri); margin-bottom: 10px; }
+  .durum b { color: var(--yesil); }
+  .sahne { position: relative; display: flex; justify-content: center; align-items: flex-start; }
+  canvas { display: block; touch-action: none; border-radius: 12px; outline: none; }
+  .ipucu { text-align: center; font-size: 13px; color: var(--gri); margin-top: 10px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 52px); gap: 6px; justify-content: center; margin-top: 10px; }
+  .pad button { font-size: 22px; border: none; border-radius: 12px; background: var(--yesil); color: var(--krem); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .pad button:active { background: var(--yesil2); }
+  .pad .yukari { grid-column: 2; grid-row: 1; }
+  .pad .sol { grid-column: 1; grid-row: 2; }
+  .pad .sag { grid-column: 3; grid-row: 2; }
+  .pad .asagi { grid-column: 2; grid-row: 3; }
+  @media (hover: hover) and (pointer: fine) { .pad { display: none; } }
+
+  /* Soru penceresi */
+  .katman {
+    position: absolute;
+    inset: 0;
+    background: rgba(22, 72, 56, .62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .soru-kutu { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+  .kapi-etiket { font-size: 13px; font-weight: 700; color: #a8802f; letter-spacing: .5px; }
+  .soru { font-size: 17px; font-weight: 700; color: var(--yesil); margin: 6px 0 10px; line-height: 1.35; }
+  .sure-kutu { height: 6px; background: #eee6d2; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+  #sureCubuk { height: 100%; width: 100%; background: var(--altin); transition: width .2s linear; }
+  #sureCubuk.az { background: var(--kirmizi); }
+  .secenekler { display: grid; gap: 8px; }
+  .secenek {
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    padding: 10px 12px; border: 2px solid #e3dcc8; border-radius: 12px; background: #fff;
+    font: inherit; font-size: 15px; color: var(--metin); cursor: pointer; transition: all .15s;
+  }
+  .secenek:hover:not(:disabled) { border-color: var(--yesil2); background: #f3f8f5; }
+  .secenek:disabled { cursor: default; }
+  .harf { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--krem); color: var(--yesil); border: 1px solid var(--altin); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .secenek.dogru { background: #e3f3e9; border-color: #2e8b57; }
+  .secenek.dogru .harf { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+  .secenek.yanlis { background: #fbe9e6; border-color: var(--kirmizi); }
+  .secenek.yanlis .harf { background: var(--kirmizi); border-color: var(--kirmizi); color: #fff; }
+  .geribildirim { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; line-height: 1.45; }
+  .geribildirim.iyi { display: block; background: #e3f3e9; color: #1f5e3b; }
+  .geribildirim.kotu { display: block; background: #fbe9e6; color: #8a2f21; }
+  .alt-satir { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+  .sure-yazi { font-size: 14px; font-weight: 600; color: var(--yesil); }
+
+  /* Sonuç */
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 24px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 16px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 104px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); }
+  .istat span { font-size: 12.5px; color: var(--gri); }
+  .tekrar { text-align: left; margin: 0 0 18px; }
+  .tekrar h3 { font-size: 16px; color: var(--yesil); margin: 0 0 8px; }
+  .tekrar ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  .t-soru { font-weight: 600; }
+  .t-cevap { font-size: 14px; color: var(--gri); margin-top: 2px; }
+  .t-cevap b { color: #2e8b57; }
+
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+
+  @media (max-width: 560px) {
+    body { padding: 6px; }
+    .govde { padding: 14px; }
+    .ust h1 { font-size: 17px; }
+    .durum { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<main class="kart">
+  <header class="ust">
+    <div>
+      <h1 id="baslik">Namaz Labirenti</h1>
+      <div class="konu" id="konu"></div>
+    </div>
+    <div class="rozet" id="rozet">🚪 0/5</div>
+  </header>
+
+  <div class="govde">
+    <!-- Giriş -->
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#164838" stroke="#d6ac52" stroke-width="5"/>
+        <path d="M30 70 V56 A16 16 0 0 1 62 56 V70 Z" fill="#faf4e4"/>
+        <rect x="68" y="34" width="7" height="36" fill="#faf4e4"/>
+        <path d="M66.5 34 L71.5 24 L76.5 34 Z" fill="#d6ac52"/>
+        <circle cx="46" cy="38" r="3" fill="#d6ac52"/>
+        <rect x="26" y="70" width="52" height="5" rx="1.5" fill="#d6ac52"/>
+      </svg>
+      <h2>Camiye ulaşabilir misin?</h2>
+      <p>Labirentte yolunu bul, kapılardaki soruları bil!</p>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not" hidden></p>
+      <button class="btn btn-ana" id="basla" type="button">Labirente Gir</button>
+    </section>
+
+    <!-- Oyun -->
+    <section class="ekran" id="oyun">
+      <div class="durum">
+        <span>Kapı <b id="kapiYazi">0/5</b></span>
+        <span>Başa dönüş <b id="hataYazi">0</b></span>
+        <span>⏱ <b id="zamanYazi">00:00</b></span>
+      </div>
+      <div class="sahne" id="sahne">
+        <canvas id="cv" tabindex="0" aria-label="Labirent"></canvas>
+        <div class="katman" id="katman" hidden>
+          <div class="soru-kutu" role="dialog" aria-modal="true" aria-labelledby="soruMetni">
+            <div class="kapi-etiket" id="kapiEtiket">🚪 1. KAPI</div>
+            <div class="soru" id="soruMetni"></div>
+            <div class="sure-kutu"><div id="sureCubuk"></div></div>
+            <div class="secenekler" id="secenekler"></div>
+            <div class="geribildirim" id="geribildirim" aria-live="polite"></div>
+            <div class="alt-satir">
+              <span class="sure-yazi">⏱ <span id="sure">30</span> sn</span>
+              <button class="btn btn-ana" id="devam" type="button" hidden>Devam et →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ipucu">Ok tuşları ya da W A S D ile ilerle. Telefonda parmağınla kaydır ya da düğmeleri kullan.</div>
+      <div class="pad" id="pad">
+        <button class="yukari" type="button" data-yon="0,-1" aria-label="Yukarı">▲</button>
+        <button class="sol" type="button" data-yon="-1,0" aria-label="Sola">◀</button>
+        <button class="sag" type="button" data-yon="1,0" aria-label="Sağa">▶</button>
+        <button class="asagi" type="button" data-yon="0,1" aria-label="Aşağı">▼</button>
+      </div>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2>Tebrikler, camiye ulaştın! 🕌</h2>
+      <div class="istat">
+        <div><b id="sonSure">00:00</b><span>Süre</span></div>
+        <div><b id="sonHata">0</b><span>Başa dönüş</span></div>
+        <div><b id="sonKapi">5/5</b><span>Açılan kapı</span></div>
+      </div>
+      <div class="tekrar" id="tekrarKutu">
+        <h3>Gözden geçirelim</h3>
+        <ol id="tekrarListe"></ol>
+      </div>
+      <button class="btn btn-ana" id="yeniden" type="button">Yeni Labirent</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  SORULARI VE AYARLARI BURADAN DÜZENLEYİN
+//  - "dogru" satırına doğru cevabı, "yanlislar" satırına üç yanlış seçeneği yazın.
+//  - Seçeneklerin yeri her seferinde kendiliğinden karışır.
+// =====================================================================
+const AYARLAR = {
+  baslik: "Namaz Labirenti",
+  konu: "Ortaokul • Din Kültürü ve Ahlak Bilgisi",
+  not: "Sorular Hanefi mezhebine göre hazırlanmıştır.",
+  sutun: 10,        // Labirentin genişliği (kare sayısı)
+  satir: 10,        // Labirentin yüksekliği (kare sayısı)
+  kapiSayisi: 5,    // Yol üzerindeki soru kapısı sayısı
+  sure: 30          // Her soru için kaç saniye?
+};
+
+const SORULAR = [
+  {
+    soru: "Günde kaç vakit namaz kılmak farzdır?",
+    dogru: "5",
+    yanlislar: ["3", "4", "6"],
+    aciklama: "Beş vakit namaz: sabah, öğle, ikindi, akşam ve yatsı."
+  },
+  {
+    soru: "Namazın farzları toplam kaç tanedir?",
+    dogru: "12",
+    yanlislar: ["8", "10", "14"],
+    aciklama: "Altısı namazın dışındaki farzlar (şartlar), altısı içindeki farzlardır (rükünler)."
+  },
+  {
+    soru: "Aşağıdakilerden hangisi namazın dışındaki farzlarındandır?",
+    dogru: "Kıbleye yönelmek",
+    yanlislar: ["Kıyam", "Rükû", "Secde"],
+    aciklama: "Kıyam, rükû ve secde namazın içindeki farzlardır. Kıbleye yönelmek ise namazın şartlarındandır."
+  },
+  {
+    soru: "Aşağıdakilerden hangisi namazın içindeki farzlarındandır?",
+    dogru: "Secde",
+    yanlislar: ["Abdest almak", "Kıbleye yönelmek", "Vaktin girmesi"],
+    aciklama: "Secde namazın rükünlerindendir. Diğerleri namazın dışındaki farzlardır."
+  },
+  {
+    soru: "Namaza başlarken \"Allahu ekber\" diyerek alınan tekbire ne denir?",
+    dogru: "İftitah tekbiri",
+    yanlislar: ["Teşrik tekbiri", "Kamet", "Selam"],
+    aciklama: "İftitah tekbiri, namaza başlama tekbiridir ve namazın farzlarındandır."
+  },
+  {
+    soru: "Namazda ayakta durmaya ne ad verilir?",
+    dogru: "Kıyam",
+    yanlislar: ["Rükû", "Secde", "Ka'de"],
+    aciklama: "Gücü yeten kişinin farz namazları ayakta kılması gerekir."
+  },
+  {
+    soru: "Namazda elleri dizlere koyarak öne eğilmeye ne denir?",
+    dogru: "Rükû",
+    yanlislar: ["Kıyam", "Secde", "Kıraat"],
+    aciklama: "Rükû, namazın içindeki farzlardandır."
+  },
+  {
+    soru: "Namazda alın ve burnu yere koymaya ne denir?",
+    dogru: "Secde",
+    yanlislar: ["Rükû", "Kıyam", "Ka'de"],
+    aciklama: "Her rekâtta iki kez secdeye varılır."
+  },
+  {
+    soru: "Namazın sonunda Tahiyyat duasını okuyacak kadar oturmaya ne denir?",
+    dogru: "Son oturuş (ka'de-i ahîre)",
+    yanlislar: ["Kıyam", "Rükû", "Kıraat"],
+    aciklama: "Son oturuş, namazın içindeki farzların sonuncusudur."
+  },
+  {
+    soru: "Namaz kılarken yöneldiğimiz kıble neresidir?",
+    dogru: "Kâbe",
+    yanlislar: ["Mescid-i Aksâ", "Mescid-i Nebevî", "Hira Mağarası"],
+    aciklama: "Kıblemiz Mekke'deki Kâbe'dir. İlk kıble ise Mescid-i Aksâ idi."
+  },
+  {
+    soru: "Sabah namazının farzı kaç rekâttır?",
+    dogru: "2",
+    yanlislar: ["3", "4", "1"],
+    aciklama: "Sabah namazı 2 rekât sünnet ve 2 rekât farzdan oluşur."
+  },
+  {
+    soru: "Akşam namazının farzı kaç rekâttır?",
+    dogru: "3",
+    yanlislar: ["2", "4", "5"],
+    aciklama: "Akşam namazının farzı 3 rekâttır."
+  },
+  {
+    soru: "Öğle namazının farzı kaç rekâttır?",
+    dogru: "4",
+    yanlislar: ["2", "3", "6"],
+    aciklama: "Öğle namazının farzı 4 rekâttır."
+  },
+  {
+    soru: "Beş vakit namazın farzlarının toplamı kaç rekâttır?",
+    dogru: "17",
+    yanlislar: ["15", "20", "40"],
+    aciklama: "Sabah 2, öğle 4, ikindi 4, akşam 3 ve yatsı 4 rekât: toplam 17 rekât."
+  },
+  {
+    soru: "Namaz vaktinin girdiğini duyurmak için okunan çağrıya ne denir?",
+    dogru: "Ezan",
+    yanlislar: ["Kamet", "Hutbe", "Salâ"],
+    aciklama: "Ezan, Müslümanları namaza çağırmak için okunur."
+  },
+  {
+    soru: "Farz namaza başlamadan hemen önce okunan, ezana benzeyen çağrıya ne denir?",
+    dogru: "Kamet",
+    yanlislar: ["Ezan", "Tekbir", "Hutbe"],
+    aciklama: "Kamette ezandan farklı olarak \"Kad kâmeti's-salâh\" cümlesi de okunur."
+  },
+  {
+    soru: "Namazı bitirmek için başımızı sağa ve sola çevirerek ne yaparız?",
+    dogru: "Selam veririz",
+    yanlislar: ["Tekbir alırız", "Secde ederiz", "Kamet getiririz"],
+    aciklama: "Namaz önce sağa, sonra sola selam verilerek bitirilir."
+  },
+  {
+    soru: "Namazın her rekâtında okunan sure hangisidir?",
+    dogru: "Fâtiha suresi",
+    yanlislar: ["İhlâs suresi", "Kevser suresi", "Yâsîn suresi"],
+    aciklama: "Fâtiha suresi namazın her rekâtında okunur."
+  },
+  {
+    soru: "Cemaatle kılınan namazı kıldıran kişiye ne ad verilir?",
+    dogru: "İmam",
+    yanlislar: ["Müezzin", "Hatip", "Cemaat"],
+    aciklama: "Ezanı okuyan kişiye müezzin, hutbe okuyan kişiye hatip denir."
+  },
+  {
+    soru: "Cuma namazı hangi namaz vaktinde kılınır?",
+    dogru: "Öğle",
+    yanlislar: ["Sabah", "İkindi", "Akşam"],
+    aciklama: "Cuma namazı, cuma günü öğle namazı vaktinde cemaatle kılınır."
+  },
+  {
+    soru: "Yatsı namazından sonra kılınan ve Hanefi mezhebine göre vacip olan namaz hangisidir?",
+    dogru: "Vitir namazı",
+    yanlislar: ["Teravih namazı", "Kuşluk namazı", "Bayram namazı"],
+    aciklama: "Vitir namazı 3 rekâttır ve yatsı namazından sonra kılınır."
+  },
+];
+// =====================================================================
+//  Bu çizginin altındaki kodu değiştirmenize gerek yok.
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const HARFLER = "ABCDEF";
+const YONLER = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]]; // dx, dy, duvar biti, karşı bit
+const cv = $("#cv");
+const ctx = cv.getContext("2d");
+
+let W, H, duvar, kapilar, cikis;
+let px = 0, py = 0, gx = 0, gy = 0, izler = new Set();
+let oyunda = false, soruAcik = false;
+let acilan = 0, hata = 0, baslangic = 0, bitisSuresi = 0, zamanSayac = null;
+let soruKuyrugu = [], aktifSoru = null, aktifKapi = null, cevaplandi = false, dogruMu = false;
+let sayac = null, kalan = 0, kayit = [];
+let hucre = 40, kenar = 4, sarsinti = 0, flas = 0, kosuId = 0, cizimBasladi = false;
+
+function karistir(dizi) {
+  const a = dizi.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function ekranGoster(id) {
+  document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id));
+}
+
+function sureBicim(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+// ---------- Labirent ----------
+function labirentUret() {
+  W = AYARLAR.sutun; H = AYARLAR.satir;
+  duvar = new Array(W * H).fill(15);
+  const gorulen = new Array(W * H).fill(false);
+  const yigin = [[0, 0]];
+  gorulen[0] = true;
+  while (yigin.length) {
+    const [x, y] = yigin[yigin.length - 1];
+    const adaylar = YONLER.filter(([dx, dy]) => {
+      const nx = x + dx, ny = y + dy;
+      return nx >= 0 && ny >= 0 && nx < W && ny < H && !gorulen[ny * W + nx];
+    });
+    if (!adaylar.length) { yigin.pop(); continue; }
+    const [dx, dy, b, k] = adaylar[Math.floor(Math.random() * adaylar.length)];
+    const nx = x + dx, ny = y + dy;
+    duvar[y * W + x] &= ~b;
+    duvar[ny * W + nx] &= ~k;
+    gorulen[ny * W + nx] = true;
+    yigin.push([nx, ny]);
+  }
+  // Başlangıçtan çıkışa giden yolu bul, kapıları bu yolun üzerine yerleştir.
+  const onceki = new Array(W * H).fill(-1);
+  const kuyruk = [0];
+  onceki[0] = 0;
+  while (kuyruk.length) {
+    const c = kuyruk.shift();
+    const x = c % W, y = Math.floor(c / W);
+    for (const [dx, dy, b] of YONLER) {
+      if (duvar[c] & b) continue;
+      const n = (y + dy) * W + (x + dx);
+      if (onceki[n] !== -1) continue;
+      onceki[n] = c;
+      kuyruk.push(n);
+    }
+  }
+  cikis = W * H - 1;
+  const yol = [];
+  for (let c = cikis; c !== 0; c = onceki[c]) yol.push(c);
+  yol.push(0);
+  yol.reverse();
+  kapilar = new Map();
+  const adet = Math.min(AYARLAR.kapiSayisi, yol.length - 2);
+  for (let i = 0; i < adet; i++) {
+    const sira = Math.round((i + 1) * (yol.length - 1) / (adet + 1));
+    kapilar.set(yol[sira], { no: i + 1, acik: false });
+  }
+}
+
+// ---------- Çizim ----------
+function boyutla() {
+  const genislik = Math.min($("#sahne").clientWidth || 320, 460);
+  const dpr = window.devicePixelRatio || 1;
+  kenar = Math.max(3, genislik * 0.012);
+  hucre = (genislik - kenar * 2) / W;
+  const yukseklik = hucre * H + kenar * 2;
+  cv.style.width = genislik + "px";
+  cv.style.height = yukseklik + "px";
+  cv.width = Math.round(genislik * dpr);
+  cv.height = Math.round(yukseklik * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function yuvarlakKare(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function camiCiz(X, Y, s) {
+  ctx.fillStyle = "rgba(214,172,82,.28)";
+  ctx.fillRect(X, Y, s, s);
+  ctx.fillStyle = "#164838";
+  ctx.beginPath();
+  ctx.arc(X + s * .42, Y + s * .58, s * .22, Math.PI, 0);
+  ctx.fill();
+  ctx.fillRect(X + s * .2, Y + s * .58, s * .44, s * .26);
+  ctx.fillRect(X + s * .72, Y + s * .3, s * .09, s * .54);
+  ctx.fillStyle = "#d6ac52";
+  ctx.beginPath();
+  ctx.moveTo(X + s * .705, Y + s * .3);
+  ctx.lineTo(X + s * .765, Y + s * .16);
+  ctx.lineTo(X + s * .825, Y + s * .3);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(X + s * .42, Y + s * .33, s * .035, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function kapiCiz(X, Y, s, k) {
+  const p = s * .14;
+  yuvarlakKare(X + p, Y + p, s - 2 * p, s - 2 * p, s * .12);
+  if (k.acik) {
+    ctx.fillStyle = "rgba(46,139,87,.2)";
+    ctx.fill();
+    ctx.fillStyle = "#2e8b57";
+    ctx.font = "700 " + Math.round(s * .45) + "px Segoe UI, Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✓", X + s / 2, Y + s / 2 + 1);
+  } else {
+    ctx.fillStyle = "#d6ac52";
+    ctx.fill();
+    ctx.strokeStyle = "#a8802f";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 " + Math.round(s * .46) + "px Segoe UI, Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("?", X + s / 2, Y + s / 2 + 1);
+  }
+}
+
+function oyuncuCiz(cx, cy, r) {
+  ctx.fillStyle = "rgba(0,0,0,.12)";
+  ctx.beginPath(); ctx.ellipse(cx, cy + r * .9, r * .8, r * .25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#2f6fb0";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1.5, r * .18); ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(cx - r * .32, cy - r * .15, r * .22, 0, Math.PI * 2); ctx.arc(cx + r * .32, cy - r * .15, r * .22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1d2b26";
+  ctx.beginPath(); ctx.arc(cx - r * .28, cy - r * .12, r * .1, 0, Math.PI * 2); ctx.arc(cx + r * .36, cy - r * .12, r * .1, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1.2, r * .1);
+  ctx.beginPath(); ctx.arc(cx, cy + r * .15, r * .35, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
+}
+
+function ciz() {
+  requestAnimationFrame(ciz);
+  if (!W || !$("#oyun").classList.contains("aktif")) return;
+  const s = hucre, m = kenar;
+  const w = W * s + 2 * m, h = H * s + 2 * m;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#faf4e4";
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(m, m);
+  // Geçilen yerler
+  ctx.fillStyle = "rgba(47,111,176,.08)";
+  izler.forEach(i => ctx.fillRect((i % W) * s, Math.floor(i / W) * s, s, s));
+  // Başlangıç
+  ctx.fillStyle = "rgba(46,139,87,.22)";
+  ctx.fillRect(0, 0, s, s);
+  // Çıkış
+  camiCiz((W - 1) * s, (H - 1) * s, s);
+  // Kapılar
+  kapilar.forEach((k, i) => kapiCiz((i % W) * s, Math.floor(i / W) * s, s, k));
+  // Duvarlar
+  ctx.strokeStyle = "#164838";
+  ctx.lineWidth = Math.max(2, s * .1);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const d = duvar[y * W + x], X = x * s, Y = y * s;
+      if (d & 1) { ctx.moveTo(X, Y); ctx.lineTo(X + s, Y); }
+      if (d & 8) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + s); }
+      if (x === W - 1 && (d & 2)) { ctx.moveTo(X + s, Y); ctx.lineTo(X + s, Y + s); }
+      if (y === H - 1 && (d & 4)) { ctx.moveTo(X, Y + s); ctx.lineTo(X + s, Y + s); }
+    }
+  }
+  ctx.stroke();
+  // Oyuncu
+  gx += (px - gx) * .35; gy += (py - gy) * .35;
+  if (Math.abs(px - gx) < .01) gx = px;
+  if (Math.abs(py - gy) < .01) gy = py;
+  const titre = sarsinti > .3 ? (Math.random() - .5) * sarsinti : 0;
+  sarsinti *= .82;
+  oyuncuCiz((gx + .5) * s + titre, (gy + .5) * s, s * .3);
+  ctx.restore();
+  // Başa dönüş efekti
+  if (flas > 0) {
+    ctx.fillStyle = "rgba(179,65,47," + (flas * .35) + ")";
+    ctx.fillRect(0, 0, w, h);
+    flas = Math.max(0, flas - .03);
+  }
+}
+
+// ---------- Hareket ----------
+function hareket(dx, dy) {
+  if (!oyunda || soruAcik) return false;
+  const i = py * W + px;
+  const bit = dx === 1 ? 2 : dx === -1 ? 8 : dy === 1 ? 4 : 1;
+  if (duvar[i] & bit) { sarsinti = 5; return false; }
+  const nx = px + dx, ny = py + dy, ni = ny * W + nx;
+  const k = kapilar.get(ni);
+  if (k && !k.acik) { soruSor(k, nx, ny); return false; }
+  px = nx; py = ny;
+  izler.add(ni);
+  if (ni === cikis) bitir();
+  return true;
+}
+
+// Telefonda kaydırınca koridor boyunca ilerler, kavşakta durur.
+function kos(dx, dy) {
+  const id = ++kosuId;
+  const bit = dx === 1 ? 2 : dx === -1 ? 8 : dy === 1 ? 4 : 1;
+  const adim = () => {
+    if (id !== kosuId || !hareket(dx, dy)) return;
+    const i = py * W + px;
+    const acikYon = [1, 2, 4, 8].filter(b => !(duvar[i] & b)).length;
+    if (i === cikis || acikYon > 2 || (duvar[i] & bit)) return;
+    setTimeout(adim, 70);
+  };
+  adim();
+}
+
+// ---------- Sorular ----------
+function soruSec() {
+  if (!soruKuyrugu.length) soruKuyrugu = karistir(SORULAR);
+  const s = soruKuyrugu.pop();
+  return { ...s, secenekler: karistir([s.dogru, ...s.yanlislar]) };
+}
+
+function soruSor(k, nx, ny) {
+  kosuId++;
+  soruAcik = true;
+  cevaplandi = false;
+  aktifKapi = { k, nx, ny };
+  aktifSoru = soruSec();
+  $("#kapiEtiket").textContent = "🚪 " + k.no + ". KAPI";
+  $("#soruMetni").textContent = aktifSoru.soru;
+  const kutu = $("#secenekler");
+  kutu.innerHTML = "";
+  aktifSoru.secenekler.forEach((metin, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "secenek";
+    const harf = document.createElement("span");
+    harf.className = "harf";
+    harf.textContent = HARFLER[i];
+    const yazi = document.createElement("span");
+    yazi.textContent = metin;
+    b.append(harf, yazi);
+    b.addEventListener("click", () => cevapla(i));
+    kutu.appendChild(b);
+  });
+  const g = $("#geribildirim");
+  g.className = "geribildirim";
+  g.textContent = "";
+  $("#devam").hidden = true;
+  $("#katman").hidden = false;
+  katmanBoyut();
+  zamanlayiciBaslat();
+}
+
+function zamanlayiciBaslat() {
+  clearInterval(sayac);
+  const toplam = AYARLAR.sure * 1000;
+  const bitis = Date.now() + toplam;
+  const guncelle = () => {
+    const ms = Math.max(0, bitis - Date.now());
+    kalan = Math.ceil(ms / 1000);
+    $("#sure").textContent = kalan;
+    const c = $("#sureCubuk");
+    c.style.width = (ms / toplam * 100) + "%";
+    c.classList.toggle("az", kalan <= 5);
+    if (ms <= 0) { clearInterval(sayac); cevapla(-1); }
+  };
+  guncelle();
+  sayac = setInterval(guncelle, 200);
+}
+
+function geribildirimYaz(iyi, kalin, metin) {
+  const g = $("#geribildirim");
+  g.className = "geribildirim " + (iyi ? "iyi" : "kotu");
+  g.textContent = "";
+  const b = document.createElement("strong");
+  b.textContent = kalin + " ";
+  g.append(b, document.createTextNode(metin));
+}
+
+function cevapla(i) {
+  if (cevaplandi || !soruAcik) return;
+  cevaplandi = true;
+  clearInterval(sayac);
+  const s = aktifSoru;
+  const dogruIndex = s.secenekler.indexOf(s.dogru);
+  document.querySelectorAll(".secenek").forEach((b, k) => {
+    b.disabled = true;
+    if (k === dogruIndex) b.classList.add("dogru");
+    else if (k === i) b.classList.add("yanlis");
+  });
+  dogruMu = i === dogruIndex;
+  const btn = $("#devam");
+  if (dogruMu) {
+    geribildirimYaz(true, "Doğru! Kapı açıldı.", s.aciklama || "");
+    btn.textContent = "Devam et →";
+    btn.className = "btn btn-ana";
+  } else {
+    hata++;
+    kayit.push({ soru: s.soru, dogru: s.dogru, verilen: i >= 0 ? s.secenekler[i] : null });
+    geribildirimYaz(false, (i === -1 ? "Süre doldu!" : "Yanlış!") + " Doğru cevap: " + s.dogru + ".", (s.aciklama || "") + " Başlangıca dönüyorsun.");
+    btn.textContent = "↩ Başa dön";
+    btn.className = "btn btn-geri";
+  }
+  durumYaz();
+  btn.hidden = false;
+  katmanBoyut();
+  btn.focus({ preventScroll: true });
+}
+
+// Soru penceresi labirentten uzunsa alanı büyüt.
+function katmanBoyut() {
+  const gerek = $(".soru-kutu").offsetHeight + 20;
+  $("#sahne").style.minHeight = Math.max(cv.offsetHeight, gerek) + "px";
+}
+
+function devamEt() {
+  if (!cevaplandi) return;
+  $("#katman").hidden = true;
+  $("#sahne").style.minHeight = "";
+  soruAcik = false;
+  const { k, nx, ny } = aktifKapi;
+  if (dogruMu) {
+    k.acik = true;
+    acilan++;
+    px = nx; py = ny;
+    izler.add(ny * W + nx);
+    if (ny * W + nx === cikis) bitir();
+  } else {
+    px = 0; py = 0; gx = 0; gy = 0;
+    flas = 1;
+  }
+  durumYaz();
+  cv.focus({ preventScroll: true });
+}
+
+// ---------- Oyun akışı ----------
+function durumYaz() {
+  const k = kapilar ? kapilar.size : AYARLAR.kapiSayisi;
+  $("#rozet").textContent = "🚪 " + acilan + "/" + k;
+  $("#kapiYazi").textContent = acilan + "/" + k;
+  $("#hataYazi").textContent = hata;
+}
+
+function hazirla() {
+  document.title = AYARLAR.baslik;
+  $("#baslik").textContent = AYARLAR.baslik;
+  $("#konu").textContent = AYARLAR.konu;
+  if (AYARLAR.not) { $("#not").textContent = AYARLAR.not; $("#not").hidden = false; }
+  const kurallar = [
+    "🧭 Labirentte yolunu bul, sağ alt köşedeki camiye ulaş",
+    "🚪 Yol üzerindeki " + AYARLAR.kapiSayisi + " kapının her birinde bir soru var",
+    "⏱ Her soru için " + AYARLAR.sure + " saniyen var",
+    "↩ Yanlış cevap verirsen ya da süre biterse başa dönersin",
+    "⭐ Ne kadar az başa dönersen o kadar çok yıldız!"
+  ];
+  const ul = $("#kurallar");
+  ul.innerHTML = "";
+  kurallar.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  durumYaz();
+}
+
+function basla() {
+  labirentUret();
+  px = py = gx = gy = 0;
+  izler = new Set([0]);
+  acilan = 0; hata = 0; kayit = [];
+  soruKuyrugu = karistir(SORULAR);
+  soruAcik = false;
+  $("#katman").hidden = true;
+  $("#sahne").style.minHeight = "";
+  oyunda = true;
+  ekranGoster("oyun");
+  boyutla();
+  baslangic = Date.now();
+  clearInterval(zamanSayac);
+  zamanSayac = setInterval(() => { $("#zamanYazi").textContent = sureBicim(Date.now() - baslangic); }, 500);
+  $("#zamanYazi").textContent = "00:00";
+  durumYaz();
+  if (!cizimBasladi) { cizimBasladi = true; requestAnimationFrame(ciz); }
+  cv.focus({ preventScroll: true });
+}
+
+function bitir() {
+  oyunda = false;
+  kosuId++;
+  bitisSuresi = Date.now() - baslangic;
+  clearInterval(zamanSayac);
+  setTimeout(() => {
+    ekranGoster("sonuc");
+    const yildiz = hata === 0 ? 3 : hata <= 2 ? 2 : 1;
+    const y = $("#yildizlar");
+    y.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = "★";
+      if (i >= yildiz) sp.className = "bos";
+      y.appendChild(sp);
+    }
+    $("#sonSure").textContent = sureBicim(bitisSuresi);
+    $("#sonHata").textContent = hata;
+    $("#sonKapi").textContent = acilan + "/" + kapilar.size;
+    const liste = $("#tekrarListe");
+    liste.innerHTML = "";
+    $("#tekrarKutu").hidden = kayit.length === 0;
+    kayit.forEach(k => {
+      const li = document.createElement("li");
+      const soru = document.createElement("div");
+      soru.className = "t-soru";
+      soru.textContent = k.soru;
+      const cevap = document.createElement("div");
+      cevap.className = "t-cevap";
+      const d = document.createElement("b");
+      d.textContent = k.dogru;
+      cevap.append("Doğru cevap: ", d, k.verilen ? " • Senin cevabın: " + k.verilen : " • Süre doldu");
+      li.append(soru, cevap);
+      liste.appendChild(li);
+    });
+    $("#yeniden").focus();
+  }, 450);
+}
+
+// ---------- Kontroller ----------
+const TUSLAR = {
+  ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+  w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]
+};
+
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif")) return;
+  if (soruAcik) {
+    if (e.repeat) return;
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+    if (n !== undefined && !cevaplandi) { e.preventDefault(); cevapla(n); }
+    else if (e.key === "Enter" && cevaplandi && document.activeElement !== $("#devam")) { e.preventDefault(); devamEt(); }
+    if (e.key.startsWith("Arrow")) e.preventDefault();
+    return;
+  }
+  const yon = TUSLAR[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (yon) {
+    e.preventDefault();
+    kosuId++;
+    hareket(yon[0], yon[1]);
+  }
+});
+
+// Kaydırma (telefon)
+let dokunus = null;
+cv.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  dokunus = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+cv.addEventListener("touchmove", e => { e.preventDefault(); }, { passive: false });
+cv.addEventListener("touchend", e => {
+  if (!dokunus) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - dokunus.x, dy = t.clientY - dokunus.y;
+  dokunus = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  if (Math.abs(dx) > Math.abs(dy)) kos(Math.sign(dx), 0);
+  else kos(0, Math.sign(dy));
+});
+
+// Yön düğmeleri (basılı tutunca devam eder)
+let tekrarSayac = null, gecikme = null;
+function birak() { clearTimeout(gecikme); clearInterval(tekrarSayac); }
+document.querySelectorAll("#pad button").forEach(b => {
+  const [dx, dy] = b.dataset.yon.split(",").map(Number);
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    birak();
+    kosuId++;
+    hareket(dx, dy);
+    gecikme = setTimeout(() => { tekrarSayac = setInterval(() => hareket(dx, dy), 140); }, 300);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => b.addEventListener(t, birak));
+});
+
+window.addEventListener("resize", () => { if (W && $("#oyun").classList.contains("aktif")) boyutla(); });
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+$("#devam").addEventListener("click", devamEt);
+hazirla();
+</script>
+</body>
+</html>
