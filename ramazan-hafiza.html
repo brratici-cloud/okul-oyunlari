@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üç Aylar ve Ramazan Hafıza Oyunu</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 640px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: var(--yesil); color: var(--krem); padding: 14px 20px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; }
+  .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .rozet { background: rgba(255,255,255,.1); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .govde { padding: 16px 20px 18px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris svg { width: 88px; height: 88px; }
+  .giris h2 { color: var(--yesil); font-size: 23px; margin: 8px 0 6px; }
+  .giris p { color: var(--gri); margin: 0 0 14px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 18px; max-width: 450px; text-align: left; display: grid; gap: 8px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
+  .btn { font: inherit; font-weight: 700; font-size: 16px; border: none; border-radius: 12px; padding: 12px 24px; cursor: pointer; }
+  .btn:focus-visible, .kart:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); } .btn-ana:hover { background: var(--yesil2); }
+  .durum { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: var(--gri); margin-bottom: 10px; }
+  .durum b { color: var(--yesil); }
+  .izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kart { position: relative; aspect-ratio: 1 / 1.08; border: none; padding: 0; background: none; cursor: pointer; perspective: 800px; font: inherit; }
+  .ic { position: absolute; inset: 0; transition: transform .45s; transform-style: preserve-3d; }
+  .kart.acik .ic, .kart.eslesti .ic { transform: rotateY(180deg); }
+  .yuz { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; }
+  .arka { background: var(--yesil); border: 3px solid var(--altin); background-image: radial-gradient(circle at 50% 50%, rgba(214,172,82,.25) 0 18%, transparent 19%), repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px); }
+  .arka svg { width: 42%; height: auto; }
+  .on { transform: rotateY(180deg); background: #fffaf0; border: 2px solid #e3dcc8; flex-direction: column; gap: 4px; }
+  .on.kavram { background: #fff3d6; border-color: var(--altin); }
+  .etiket { font-size: 9.5px; font-weight: 800; letter-spacing: .6px; color: #a8802f; }
+  .on.anlam .etiket { color: var(--yesil2); }
+  .yazi { font-size: clamp(10.5px, 2.6vw, 13.5px); font-weight: 700; color: var(--yesil); line-height: 1.22; }
+  .on.kavram .yazi { font-size: clamp(12px, 3vw, 16px); }
+  .kart.eslesti .on { background: #e3f3e9; border-color: #2e8b57; }
+  .kart.yanlis .on { border-color: var(--kirmizi); }
+  .bilgi { margin-top: 12px; min-height: 48px; background: var(--krem); border-radius: 12px; padding: 10px 14px; font-size: 14.5px; line-height: 1.4; color: var(--gri); }
+  .bilgi b { color: var(--yesil); }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 23px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); }
+  .istat span { font-size: 12.5px; color: var(--gri); }
+  .ozet { text-align: left; margin: 0 0 18px; }
+  .ozet h3 { font-size: 16px; color: var(--yesil); margin: 0 0 8px; }
+  .ozet ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+  .ozet li b { color: var(--yesil); }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) { .kart { aspect-ratio: 3 / 3.7; } body { padding: 6px; } .govde { padding: 12px; } .izgara { gap: 6px; } .ust h1 { font-size: 16.5px; } }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik">Üç Aylar ve Ramazan</h1><div class="konu" id="konu"></div></div>
+    <div class="rozet" id="rozet">0/8</div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#164838" stroke="#d6ac52" stroke-width="5"/>
+        <circle cx="46" cy="50" r="26" fill="#d6ac52"/><circle cx="57" cy="44" r="22" fill="#164838"/>
+        <path d="M66 38 l2.5 5.5 6 .6 -4.5 4 1.3 6 -5.3 -3 -5.3 3 1.3 -6 -4.5 -4 6 -.6 Z" fill="#faf4e4"/>
+      </svg>
+      <h2>Hafıza Kartları</h2>
+      <p>Kavramları anlamlarıyla eşleştir, üç ayları ve Ramazan'ı yakından tanı!</p>
+      <ul class="kurallar" id="kurallar"></ul>
+      <button class="btn btn-ana" id="basla" type="button">Oyuna Başla</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="durum">
+        <span>Hamle <b id="hamleYazi">0</b></span>
+        <span>Eşleşen <b id="esYazi">0/8</b></span>
+        <span>⏱ <b id="zamanYazi">00:00</b></span>
+      </div>
+      <div class="izgara" id="izgara"></div>
+      <div class="bilgi" id="bilgi" aria-live="polite">Bir kart çevir ve eşini bul. <b>Altın</b> kartlar kavram, <b>beyaz</b> kartlar anlamıdır.</div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2>Tebrikler, hepsini eşleştirdin! 🌙</h2>
+      <div class="istat">
+        <div><b id="sonHamle">0</b><span>Hamle</span></div>
+        <div><b id="sonSure">00:00</b><span>Süre</span></div>
+      </div>
+      <div class="ozet"><h3>Bu oyunda öğrendiklerin</h3><ul id="ozetListe"></ul></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  KART ÇİFTLERİNİ BURADAN DÜZENLEYİN
+//  k: kavram, a: kartta görünen kısa anlamı, d: eşleşince çıkan açıklama
+//  Her oyunda bu listeden rastgele 8 çift seçilir.
+// =====================================================================
+const AYARLAR = { baslik: "Üç Aylar ve Ramazan", konu: "Lise • Hafıza Kartları", ciftSayisi: 8 };
+
+const CIFTLER = [
+  { k: "Üç Aylar", a: "Recep, Şaban ve Ramazan ayları", d: "Müslümanlar bu ayları ibadet, dua ve tefekkürle değerlendirmeye özen gösterir." },
+  { k: "Regaip Kandili", a: "Recep ayının ilk cuma gecesi", d: "Üç ayların başında idrak edilen mübarek gecedir." },
+  { k: "Miraç Kandili", a: "Recep ayının 27. gecesi", d: "Peygamberimizin İsrâ ve Miraç yolculuğunun anıldığı gecedir." },
+  { k: "Berat Kandili", a: "Şaban ayının 15. gecesi", d: "Af ve bağışlanma dileğiyle ihya edilen mübarek gecedir." },
+  { k: "Kadir Gecesi", a: "Bin aydan daha hayırlı gece", d: "Kur'an-ı Kerim'in indirilmeye başlandığı gecedir (Kadir suresi)." },
+  { k: "Sahur", a: "İmsaktan önce yenen yemek", d: "Oruca hazırlanmak için imsak vaktinden önce yenen yemektir." },
+  { k: "İmsak", a: "Orucun başladığı vakit", d: "Tan yerinin ağarmasıyla orucun başladığını bildiren vakittir." },
+  { k: "İftar", a: "Orucun açıldığı vakit", d: "Güneşin batmasıyla orucun bittiğini bildiren vakittir." },
+  { k: "Teravih", a: "Ramazan'da yatsıdan sonra kılınan namaz", d: "Sünnet-i müekkede hükmünde, yirmi rekâtlık bir namazdır." },
+  { k: "Fitre", a: "Bayram namazına kadar verilen vacip sadaka", d: "Fıtır sadakası; kişinin kendisi ve bakmakla yükümlü olduğu kişiler adına verilir." },
+  { k: "Fidye", a: "Oruç tutamayanın her gün için bir fakiri doyurması", d: "Yaşlılar ve iyileşme umudu olmayan hastalar oruç yerine fidye verir." },
+  { k: "Kaza Orucu", a: "Tutulamayan farz orucun telafisi", d: "Mazeret ortadan kalkınca tutulamayan günlerin orucu tutulur." },
+  { k: "Kefaret Orucu", a: "Orucu bilerek bozanın 60 gün oruç tutması", d: "Ramazan orucunu mazeretsiz bozan, bir gün kazaya ek olarak altmış gün aralıksız oruç tutar." },
+  { k: "Mukabele", a: "Kur'an'ı okuyanı takip ederek okuma", d: "Ramazan'da camilerde Kur'an'ın bir kişi okurken diğerlerinin takip etmesiyle yapılır." },
+  { k: "İtikâf", a: "Son on günde camide ibadete çekilmek", d: "Peygamberimiz Ramazan'ın son on gününde itikâfa girerdi." },
+  { k: "Şevval Orucu", a: "Bayramdan sonra tutulan altı günlük nafile oruç", d: "Şevval ayında tutulması tavsiye edilen nafile oruçtur." },
+  { k: "Hicretin 2. Yılı", a: "Ramazan orucunun farz kılındığı yıl", d: "Ramazan orucu, hicretin ikinci yılında farz kılınmıştır." },
+];
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+let secili = [], acikKartlar = [], kilit = false, hamle = 0, eslesen = 0, baslangic = 0, sayac = null, kartlar = [];
+
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+function sureBicim(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+
+const AY_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="19" cy="20" r="13" fill="#d6ac52"/><circle cx="24.5" cy="17" r="11" fill="#164838"/><path d="M29 24 l1.2 2.6 2.8.3 -2.1 1.9 .6 2.8 -2.5-1.4 -2.5 1.4 .6-2.8 -2.1-1.9 2.8-.3 Z" fill="#faf4e4"/></svg>';
+
+function hazirla() {
+  document.title = AYARLAR.baslik + " Hafıza Oyunu";
+  $("#baslik").textContent = AYARLAR.baslik;
+  $("#konu").textContent = AYARLAR.konu;
+  const n = Math.min(AYARLAR.ciftSayisi, CIFTLER.length);
+  [
+    "🃏 " + (n * 2) + " kart kapalı duruyor: " + n + " kavram ve " + n + " anlam",
+    "🔄 İki kart çevir; kavram ile anlamı eşleşirse açık kalır",
+    "🧠 Eşleşmezse kartlar kapanır, yerlerini aklında tut",
+    "⭐ Ne kadar az hamlede bitirirsen o kadar çok yıldız!"
+  ].forEach(t => { const li = document.createElement("li"); li.textContent = t; $("#kurallar").appendChild(li); });
+}
+
+function basla() {
+  const n = Math.min(AYARLAR.ciftSayisi, CIFTLER.length);
+  secili = karistir(CIFTLER).slice(0, n);
+  kartlar = karistir(secili.flatMap((c, i) => [{ id: i, tur: "kavram", metin: c.k }, { id: i, tur: "anlam", metin: c.a }]));
+  hamle = 0; eslesen = 0; acikKartlar = []; kilit = false;
+  const iz = $("#izgara");
+  iz.innerHTML = "";
+  kartlar.forEach((k, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "kart";
+    b.setAttribute("aria-label", "Kapalı kart " + (idx + 1));
+    b.innerHTML = '<div class="ic"><div class="yuz arka">' + AY_SVG + '</div><div class="yuz on ' + k.tur + '"><span class="etiket">' + (k.tur === "kavram" ? "KAVRAM" : "ANLAMI") + '</span><span class="yazi"></span></div></div>';
+    b.querySelector(".yazi").textContent = k.metin;
+    b.addEventListener("click", () => cevir(idx, b));
+    iz.appendChild(b);
+  });
+  $("#bilgi").innerHTML = 'Bir kart çevir ve eşini bul. <b>Altın</b> kartlar kavram, <b>beyaz</b> kartlar anlamıdır.';
+  durumYaz();
+  ekranGoster("oyun");
+  baslangic = Date.now();
+  clearInterval(sayac);
+  sayac = setInterval(() => { $("#zamanYazi").textContent = sureBicim(Date.now() - baslangic); }, 500);
+  $("#zamanYazi").textContent = "00:00";
+}
+
+function durumYaz() {
+  $("#hamleYazi").textContent = hamle;
+  $("#esYazi").textContent = eslesen + "/" + secili.length;
+  $("#rozet").textContent = eslesen + "/" + secili.length;
+}
+
+function cevir(idx, el) {
+  if (kilit || el.classList.contains("acik") || el.classList.contains("eslesti")) return;
+  el.classList.add("acik");
+  el.setAttribute("aria-label", (kartlar[idx].tur === "kavram" ? "Kavram: " : "Anlamı: ") + kartlar[idx].metin);
+  acikKartlar.push({ idx, el });
+  if (acikKartlar.length < 2) return;
+  hamle++;
+  const [a, b] = acikKartlar;
+  acikKartlar = [];
+  if (kartlar[a.idx].id === kartlar[b.idx].id && kartlar[a.idx].tur !== kartlar[b.idx].tur) {
+    [a, b].forEach(x => { x.el.classList.remove("acik"); x.el.classList.add("eslesti"); });
+    eslesen++;
+    const c = secili[kartlar[a.idx].id];
+    const bilgi = $("#bilgi");
+    bilgi.textContent = "";
+    const bb = document.createElement("b");
+    bb.textContent = "✓ " + c.k + ": ";
+    bilgi.append(bb, document.createTextNode(c.d));
+    durumYaz();
+    if (eslesen === secili.length) setTimeout(bitir, 900);
+  } else {
+    kilit = true;
+    [a, b].forEach(x => x.el.classList.add("yanlis"));
+    durumYaz();
+    setTimeout(() => {
+      [a, b].forEach(x => { x.el.classList.remove("acik", "yanlis"); x.el.setAttribute("aria-label", "Kapalı kart"); });
+      kilit = false;
+    }, 1100);
+  }
+}
+
+function bitir() {
+  clearInterval(sayac);
+  const sure = Date.now() - baslangic;
+  const n = secili.length;
+  const yildiz = hamle <= n + 4 ? 3 : hamle <= n * 2 + 2 ? 2 : 1;
+  const y = $("#yildizlar");
+  y.innerHTML = "";
+  for (let i = 0; i < 3; i++) { const sp = document.createElement("span"); sp.textContent = "★"; if (i >= yildiz) sp.className = "bos"; y.appendChild(sp); }
+  $("#sonHamle").textContent = hamle;
+  $("#sonSure").textContent = sureBicim(sure);
+  const ul = $("#ozetListe");
+  ul.innerHTML = "";
+  secili.forEach(c => { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = c.k + ": "; li.append(b, document.createTextNode(c.d)); ul.appendChild(li); });
+  ekranGoster("sonuc");
+  $("#yeniden").focus();
+}
+
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>

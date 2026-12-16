@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akaid Kelime Avı</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 640px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: var(--yesil); color: var(--krem); padding: 14px 20px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; }
+  .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .rozet { background: rgba(255,255,255,.1); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .govde { padding: 16px 20px 18px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris svg { width: 88px; height: 88px; }
+  .giris h2 { color: var(--yesil); font-size: 23px; margin: 8px 0 6px; }
+  .giris p { color: var(--gri); margin: 0 0 14px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 18px; max-width: 450px; text-align: left; display: grid; gap: 8px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
+  .btn { font: inherit; font-weight: 700; font-size: 16px; border: none; border-radius: 12px; padding: 12px 24px; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); } .btn-ana:hover { background: var(--yesil2); }
+  .btn-ipucu { background: #fff3d6; color: #8a6a22; border: 2px dashed var(--altin); padding: 7px 14px; font-size: 14px; }
+  .btn-ipucu:disabled { opacity: .45; cursor: default; }
+  .durum { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--gri); margin-bottom: 10px; }
+  .durum b { color: var(--yesil); }
+  .tablo { display: grid; gap: 2px; background: #eadfc4; border: 3px solid var(--yesil); border-radius: 12px; padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: 460px; }
+  .hucre { aspect-ratio: 1; display: grid; place-items: center; background: #fffaf0; border-radius: 5px; font-weight: 800; font-size: clamp(13px, 3.4vw, 19px); color: var(--yesil); cursor: pointer; transition: background .12s, color .12s, transform .12s; }
+  .hucre.secim { background: var(--altin); color: #fff; transform: scale(1.04); }
+  .hucre.baslangic { outline: 3px solid var(--altin); outline-offset: -3px; }
+  .hucre.bulundu { color: #fff; }
+  .hucre.ipucu { animation: parla 1.4s ease 2; }
+  @keyframes parla { 0%, 100% { background: #fffaf0; } 50% { background: #f3d57a; } }
+  .ipuclari { margin-top: 12px; display: grid; gap: 6px; }
+  .ipuclari h3 { font-size: 15px; color: var(--yesil); margin: 0 0 2px; }
+  .tanim { display: flex; gap: 10px; align-items: flex-start; background: var(--krem); border-radius: 10px; padding: 8px 12px; font-size: 14px; line-height: 1.35; }
+  .tanim .cevap { flex: 0 0 auto; min-width: 92px; font-weight: 800; letter-spacing: 1px; color: #b9ad8c; font-size: 13px; padding-top: 1px; }
+  .tanim.bulundu { background: #e3f3e9; }
+  .tanim.bulundu .cevap { color: #1f5e3b; }
+  .tanim.bulundu .acik { color: #1f5e3b; }
+  .mesaj { min-height: 22px; text-align: center; font-size: 14px; font-weight: 700; margin-top: 8px; }
+  .mesaj.iyi { color: #1f5e3b; } .mesaj.kotu { color: var(--kirmizi); }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 23px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); }
+  .istat span { font-size: 12.5px; color: var(--gri); }
+  .ozet { text-align: left; margin: 0 0 18px; }
+  .ozet h3 { font-size: 16px; color: var(--yesil); margin: 0 0 8px; }
+  .ozet ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+  .ozet li b { color: var(--yesil); }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) { body { padding: 6px; } .govde { padding: 12px; } .tablo { gap: 1px; padding: 3px; } .ust h1 { font-size: 16.5px; } .tanim .cevap { min-width: 78px; } }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik"></h1><div class="konu" id="konu"></div></div>
+    <div class="rozet" id="rozet">0/8</div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#164838" stroke="#d6ac52" stroke-width="5"/>
+        <g font-family="Arial" font-weight="700" font-size="14" fill="#faf4e4" text-anchor="middle">
+          <text x="34" y="40">A</text><text x="50" y="40">K</text><text x="66" y="40">S</text>
+          <text x="34" y="57">İ</text><text x="50" y="57">M</text><text x="66" y="57">D</text>
+          <text x="34" y="74">L</text><text x="50" y="74">E</text><text x="66" y="74">R</text>
+        </g>
+        <rect x="26" y="45" width="48" height="16" rx="8" fill="none" stroke="#d6ac52" stroke-width="3"/>
+      </svg>
+      <h2>Kelime Avı</h2>
+      <p id="girisYazi"></p>
+      <ul class="kurallar" id="kurallar"></ul>
+      <button class="btn btn-ana" id="basla" type="button">Oyuna Başla</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="durum">
+        <span>Bulunan <b id="bulYazi">0/8</b></span>
+        <button class="btn btn-ipucu" id="ipucuBtn" type="button">💡 İpucu (3)</button>
+        <span>⏱ <b id="zamanYazi">00:00</b></span>
+      </div>
+      <div class="tablo" id="tablo" role="grid" aria-label="Harf tablosu"></div>
+      <div class="mesaj" id="mesaj" aria-live="polite"></div>
+      <div class="ipuclari" id="ipuclari"><h3>Tanımlardan kavramları bul:</h3></div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2>Tebrikler, hepsini buldun! 🔍</h2>
+      <div class="istat">
+        <div><b id="sonSure">00:00</b><span>Süre</span></div>
+        <div><b id="sonIpucu">0</b><span>Kullanılan ipucu</span></div>
+      </div>
+      <div class="ozet"><h3>Bu oyunda bulduğun kavramlar</h3><ul id="ozetListe"></ul></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Yeni Tablo</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  KAVRAMLARI BURADAN DÜZENLEYİN
+//  k: tabloda aranacak kavram (en fazla 11 harf), t: tanımı
+//  Her oyunda listeden rastgele "kelimeSayisi" kadar kavram seçilir.
+// =====================================================================
+const AYARLAR = {
+  baslik: "Akaid Kelime Avı",
+  konu: "Lise • Akaid Dersi",
+  girisYazi: "Tanımları oku, harf tablosunda saklanan akaid kavramlarını bul!",
+  boyut: 12,          // Tablo 12 x 12
+  kelimeSayisi: 8,
+  ipucuHakki: 3
+};
+
+const KAVRAMLAR = [
+  { k: "İMAN", t: "Allah'a ve iman esaslarına kalple tasdik edip dille ikrar ederek inanmak" },
+  { k: "TASDİK", t: "Bir şeyin doğruluğuna kalple kesin olarak inanmak" },
+  { k: "İKRAR", t: "İnanılanı dille dışa vurmak" },
+  { k: "TEVHİT", t: "Allah'ı tek kabul edip yalnızca O'na ibadet etmek" },
+  { k: "ŞİRK", t: "Allah'a zatında, sıfatlarında veya fiillerinde ortak koşmak" },
+  { k: "NİFAK", t: "İnanmadığı hâlde Müslüman gibi görünmek" },
+  { k: "KÜFÜR", t: "Allah'ın varlığını inkâr etmek ya da İslam'ı hak din olarak kabul etmemek" },
+  { k: "FITRAT", t: "İnsanın yaratılıştan getirdiği özelliklerin tamamı" },
+  { k: "VÜCUT", t: "Allah'ın var olması; yokluğunun düşünülememesi" },
+  { k: "KIDEM", t: "Allah'ın varlığının başlangıcının olmaması" },
+  { k: "BEKA", t: "Allah'ın varlığının sonunun olmaması" },
+  { k: "VAHDANİYET", t: "Allah'ın bir olması, ortağının bulunmaması" },
+  { k: "HAYAT", t: "Allah'ın diri olması (sübûtî sıfat)" },
+  { k: "İLİM", t: "Allah'ın her şeyi bilmesi" },
+  { k: "SEMİ", t: "Allah'ın her şeyi işitmesi" },
+  { k: "BASAR", t: "Allah'ın her şeyi görmesi" },
+  { k: "İRADE", t: "Allah'ın dilediğini yapması" },
+  { k: "KUDRET", t: "Allah'ın her şeye gücünün yetmesi" },
+  { k: "KELAM", t: "Allah'ın konuşması (sübûtî sıfat)" },
+  { k: "TEKVİN", t: "Allah'ın her şeyi yaratması" },
+  { k: "KADER", t: "Allah'ın her şeyi önceden bilip bir plana göre takdir etmesi" },
+  { k: "KAZA", t: "Takdir edilenlerin vakti gelince gerçekleşmesi" },
+  { k: "TEVEKKÜL", t: "Sorumluluğunu yerine getirdikten sonra sonucu Allah'a bırakmak" },
+  { k: "ECEL", t: "Canlının ölüm vakti" },
+  { k: "RIZIK", t: "Maddi ve manevi bütün nimetler" },
+  { k: "HİDAYET", t: "Doğru yolu bulma ve o yolda gitme imkânı" },
+  { k: "DALALET", t: "Doğru yoldan sapma" },
+  { k: "MELEK", t: "Allah'ın emirlerini yerine getiren, nurdan yaratılmış görünmeyen varlık" },
+  { k: "CEBRAİL", t: "Peygamberlere vahiy getiren melek" },
+  { k: "MİKAİL", t: "Tabiat olaylarını yöneten ve rızıkları dağıtan melek" },
+  { k: "İSRAFİL", t: "Sûr'a üfleyecek olan melek" },
+  { k: "AZRAİL", t: "Ecel gelince canları alan melek" },
+  { k: "CİN", t: "Akıl ve irade sahibi, görünmeyen ve sorumlu varlık" },
+  { k: "TEVRAT", t: "Hz. Musa'ya indirilen kutsal kitap" },
+  { k: "ZEBUR", t: "Hz. Davud'a indirilen kutsal kitap" },
+  { k: "İNCİL", t: "Hz. İsa'ya indirilen kutsal kitap" },
+  { k: "SIDK", t: "Peygamberlerin doğru sözlü olması" },
+  { k: "EMANET", t: "Peygamberlerin güvenilir olması" },
+  { k: "FETANET", t: "Peygamberlerin akıllı ve zeki olması" },
+  { k: "TEBLİĞ", t: "Peygamberlerin vahyi insanlara iletmesi" },
+  { k: "KEBİRE", t: "Kesin delille yasaklanmış büyük günah" },
+  { k: "BERZAH", t: "Ölümden kıyamete kadar süren kabir hayatı" },
+  { k: "MİZAN", t: "Ahirette amellerin tartılması" },
+  { k: "SIRAT", t: "Cehennemin üzerine kurulan köprü" },
+];
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const HARFLER = "ABCÇDEEFGHIİKLMNOÖPRSŞTUÜVYZAEİ";
+const YONLER = [[1, 0], [0, 1], [1, 1], [1, -1]];
+const RENKLER = ["#2e8b57", "#2f6fb0", "#a8802f", "#8a4fa3", "#c0603c", "#1f7a7a", "#6a7d2e", "#b0466e", "#3b5998", "#7a5a3a"];
+let N = 12, tablo = [], kelimeler = [], bulunan = 0, ipucuKalan = 3, ipucuKullanilan = 0, baslangic = 0, sayac = null;
+let secimBas = null, secimSon = null, surukluyor = false, bekleyen = null;
+
+const buyuk = s => s.toLocaleUpperCase("tr-TR").replace(/[\s'’\-]/g, "").replace(/Â/g, "A").replace(/Î/g, "İ").replace(/Û/g, "U");
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+function sureBicim(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+
+function hazirla() {
+  document.title = AYARLAR.baslik;
+  $("#baslik").textContent = AYARLAR.baslik;
+  $("#konu").textContent = AYARLAR.konu;
+  $("#girisYazi").textContent = AYARLAR.girisYazi;
+  [
+    "🔍 Her oyunda " + AYARLAR.kelimeSayisi + " kavram tabloya gizlenir",
+    "➡️ Kavramlar soldan sağa, yukarıdan aşağıya ya da çapraz yazılır",
+    "👆 İlk harften son harfe sürükle ya da önce ilk, sonra son harfe dokun",
+    "💡 Takılırsan " + AYARLAR.ipucuHakki + " ipucu hakkın var, ipucusuz bitirene 3 yıldız!"
+  ].forEach(t => { const li = document.createElement("li"); li.textContent = t; $("#kurallar").appendChild(li); });
+}
+
+// ---------- Tablo üretimi ----------
+function yerlestir(liste) {
+  for (let deneme = 0; deneme < 60; deneme++) {
+    const t = Array.from({ length: N }, () => Array(N).fill(null));
+    const yerler = [];
+    let basarili = true;
+    for (const kel of liste) {
+      const w = kel.harf;
+      let kondu = false;
+      for (let d = 0; d < 400 && !kondu; d++) {
+        const [dx, dy] = YONLER[Math.floor(Math.random() * YONLER.length)];
+        const x0 = Math.floor(Math.random() * N), y0 = Math.floor(Math.random() * N);
+        const x1 = x0 + dx * (w.length - 1), y1 = y0 + dy * (w.length - 1);
+        if (x1 < 0 || x1 >= N || y1 < 0 || y1 >= N) continue;
+        let uygun = true;
+        for (let i = 0; i < w.length; i++) { const c = t[y0 + dy * i][x0 + dx * i]; if (c !== null && c !== w[i]) { uygun = false; break; } }
+        if (!uygun) continue;
+        const hucreler = [];
+        for (let i = 0; i < w.length; i++) { t[y0 + dy * i][x0 + dx * i] = w[i]; hucreler.push([x0 + dx * i, y0 + dy * i]); }
+        yerler.push(hucreler);
+        kondu = true;
+      }
+      if (!kondu) { basarili = false; break; }
+    }
+    if (basarili) return { t, yerler };
+  }
+  return null;
+}
+
+function basla() {
+  N = AYARLAR.boyut;
+  let sonuc = null;
+  while (!sonuc) {
+    kelimeler = karistir(KAVRAMLAR).filter(k => buyuk(k.k).length <= N).slice(0, AYARLAR.kelimeSayisi)
+      .map(k => ({ ...k, harf: [...buyuk(k.k)], bulundu: false }))
+      .sort((a, b) => b.harf.length - a.harf.length);
+    sonuc = yerlestir(kelimeler);
+  }
+  kelimeler.forEach((k, i) => { k.hucreler = sonuc.yerler[i]; });
+  tablo = sonuc.t.map(s => s.map(c => c || HARFLER[Math.floor(Math.random() * HARFLER.length)]));
+  bulunan = 0; ipucuKalan = AYARLAR.ipucuHakki; ipucuKullanilan = 0; secimBas = secimSon = bekleyen = null;
+  // Tablo
+  const tb = $("#tablo");
+  tb.style.gridTemplateColumns = "repeat(" + N + ", 1fr)";
+  tb.innerHTML = "";
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const h = document.createElement("div");
+    h.className = "hucre";
+    h.textContent = tablo[y][x];
+    h.dataset.x = x; h.dataset.y = y;
+    tb.appendChild(h);
+  }
+  // Tanımlar (karışık sırayla)
+  const ip = $("#ipuclari");
+  ip.querySelectorAll(".tanim").forEach(e => e.remove());
+  karistir(kelimeler).forEach(k => {
+    const d = document.createElement("div");
+    d.className = "tanim";
+    const c = document.createElement("span");
+    c.className = "cevap";
+    c.textContent = "_ ".repeat(k.harf.length).trim();
+    const a = document.createElement("span");
+    a.className = "acik";
+    a.textContent = k.t + " (" + k.harf.length + " harf)";
+    d.append(c, a);
+    k.el = d;
+    ip.appendChild(d);
+  });
+  $("#mesaj").textContent = "";
+  durumYaz();
+  ekranGoster("oyun");
+  baslangic = Date.now();
+  clearInterval(sayac);
+  sayac = setInterval(() => { $("#zamanYazi").textContent = sureBicim(Date.now() - baslangic); }, 500);
+  $("#zamanYazi").textContent = "00:00";
+}
+
+function durumYaz() {
+  $("#bulYazi").textContent = bulunan + "/" + kelimeler.length;
+  $("#rozet").textContent = bulunan + "/" + kelimeler.length;
+  const b = $("#ipucuBtn");
+  b.textContent = "💡 İpucu (" + ipucuKalan + ")";
+  b.disabled = ipucuKalan <= 0;
+}
+
+function hucreEl(x, y) { return $("#tablo").children[y * N + x]; }
+
+// ---------- Seçim ----------
+function cizgi(a, b) {
+  if (!a || !b) return [];
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const adim = Math.max(Math.abs(dx), Math.abs(dy));
+  if (adim === 0) return [a];
+  if (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy)) return [];
+  const sx = Math.sign(dx), sy = Math.sign(dy), yol = [];
+  for (let i = 0; i <= adim; i++) yol.push([a[0] + sx * i, a[1] + sy * i]);
+  return yol;
+}
+
+function secimGoster(yol) {
+  document.querySelectorAll(".hucre.secim").forEach(h => h.classList.remove("secim"));
+  yol.forEach(([x, y]) => hucreEl(x, y).classList.add("secim"));
+}
+
+function hucreBul(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el || !el.classList.contains("hucre")) return null;
+  return [+el.dataset.x, +el.dataset.y];
+}
+
+const tb = $("#tablo");
+tb.addEventListener("pointerdown", e => {
+  const h = hucreBul(e);
+  if (!h) return;
+  e.preventDefault();
+  if (bekleyen) {
+    // İkinci dokunuş: ilk harften bu harfe kadar seç
+    const yol = cizgi(bekleyen, h);
+    hucreEl(bekleyen[0], bekleyen[1]).classList.remove("baslangic");
+    const ilk = bekleyen;
+    bekleyen = null;
+    if (yol.length > 1) { secimGoster(yol); degerlendir(yol); return; }
+    if (h[0] === ilk[0] && h[1] === ilk[1]) { secimGoster([]); return; }
+  }
+  surukluyor = true;
+  secimBas = h; secimSon = h;
+  secimGoster([h]);
+});
+tb.addEventListener("pointermove", e => {
+  if (!surukluyor) return;
+  const h = hucreBul(e);
+  if (!h) return;
+  const yol = cizgi(secimBas, h);
+  if (yol.length) { secimSon = h; secimGoster(yol); }
+});
+function birak() {
+  if (!surukluyor) return;
+  surukluyor = false;
+  const yol = cizgi(secimBas, secimSon);
+  if (yol.length <= 1) {
+    // Tek dokunuş: başlangıç harfi olarak işaretle
+    bekleyen = secimBas;
+    secimGoster([]);
+    hucreEl(bekleyen[0], bekleyen[1]).classList.add("baslangic");
+    return;
+  }
+  degerlendir(yol);
+}
+window.addEventListener("pointerup", birak);
+window.addEventListener("pointercancel", birak);
+
+function degerlendir(yol) {
+  const kelime = yol.map(([x, y]) => tablo[y][x]).join("");
+  const ters = [...kelime].reverse().join("");
+  const k = kelimeler.find(w => !w.bulundu && (w.harf.join("") === kelime || w.harf.join("") === ters));
+  const m = $("#mesaj");
+  if (k) {
+    k.bulundu = true;
+    bulunan++;
+    const renk = RENKLER[(bulunan - 1) % RENKLER.length];
+    yol.forEach(([x, y]) => { const h = hucreEl(x, y); h.classList.add("bulundu"); h.style.background = renk; });
+    k.el.classList.add("bulundu");
+    k.el.querySelector(".cevap").textContent = "✓ " + k.harf.join("");
+    k.el.parentNode.appendChild(k.el);
+    m.textContent = "Harika! " + k.harf.join("") + " bulundu.";
+    m.className = "mesaj iyi";
+    durumYaz();
+    if (bulunan === kelimeler.length) setTimeout(bitir, 900);
+  } else {
+    m.textContent = kelime.length > 1 ? "\"" + kelime + "\" aranan kavramlardan değil, tekrar dene." : "";
+    m.className = "mesaj kotu";
+  }
+  setTimeout(() => secimGoster([]), 250);
+}
+
+function ipucuVer() {
+  if (ipucuKalan <= 0) return;
+  const k = karistir(kelimeler.filter(w => !w.bulundu))[0];
+  if (!k) return;
+  ipucuKalan--; ipucuKullanilan++;
+  const [x, y] = k.hucreler[0];
+  const h = hucreEl(x, y);
+  h.classList.remove("ipucu"); void h.offsetWidth; h.classList.add("ipucu");
+  const m = $("#mesaj");
+  m.textContent = "💡 \"" + k.t.slice(0, 40) + (k.t.length > 40 ? "…" : "") + "\" kavramının ilk harfi parlıyor.";
+  m.className = "mesaj iyi";
+  durumYaz();
+}
+
+function bitir() {
+  clearInterval(sayac);
+  const sure = Date.now() - baslangic;
+  const yildiz = ipucuKullanilan === 0 ? 3 : ipucuKullanilan <= 2 ? 2 : 1;
+  const y = $("#yildizlar");
+  y.innerHTML = "";
+  for (let i = 0; i < 3; i++) { const sp = document.createElement("span"); sp.textContent = "★"; if (i >= yildiz) sp.className = "bos"; y.appendChild(sp); }
+  $("#sonSure").textContent = sureBicim(sure);
+  $("#sonIpucu").textContent = ipucuKullanilan;
+  const ul = $("#ozetListe");
+  ul.innerHTML = "";
+  kelimeler.forEach(k => { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = k.k + ": "; li.append(b, document.createTextNode(k.t)); ul.appendChild(li); });
+  ekranGoster("sonuc");
+  $("#yeniden").focus();
+}
+
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+$("#ipucuBtn").addEventListener("click", ipucuVer);
+hazirla();
+</script>
+</body>
+</html>

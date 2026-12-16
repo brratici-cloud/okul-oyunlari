@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fıkıh Sepet Oyunu: Teklifî Hükümler</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 640px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: var(--yesil); color: var(--krem); padding: 14px 20px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; }
+  .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .rozet { background: rgba(255,255,255,.1); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .govde { padding: 16px 20px 18px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris svg { width: 88px; height: 88px; }
+  .giris h2 { color: var(--yesil); font-size: 23px; margin: 8px 0 6px; }
+  .giris p { color: var(--gri); margin: 0 0 14px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 460px; text-align: left; display: grid; gap: 8px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
+  .not { font-size: 13px; color: var(--gri); font-style: italic; margin: 0 0 16px !important; }
+  .btn { font: inherit; font-weight: 700; font-size: 16px; border: none; border-radius: 12px; padding: 12px 24px; cursor: pointer; }
+  .btn:focus-visible, .sepet:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); } .btn-ana:hover { background: var(--yesil2); }
+  .durum { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--gri); margin-bottom: 8px; }
+  .durum b { color: var(--yesil); }
+  .can { font-size: 16px; letter-spacing: 2px; }
+  .can .yok { opacity: .2; }
+  .sahne { position: relative; height: 430px; border-radius: 14px; overflow: hidden; background: linear-gradient(#fdf8ec, #f3ead3); border: 2px solid #eadfc4; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .serit { position: absolute; top: 0; bottom: 96px; border-left: 2px dashed rgba(184,160,108,.35); }
+  .dusen { position: absolute; top: 0; left: 0; padding: 10px 12px; background: #fff; border: 3px solid var(--altin); border-radius: 14px; box-shadow: 0 8px 18px rgba(22,72,56,.18); font-weight: 800; font-size: 15px; line-height: 1.25; color: var(--yesil); text-align: center; transition: left .15s ease; cursor: grab; display: flex; align-items: center; justify-content: center; min-height: 64px; }
+  .dusen.dogru { border-color: #2e8b57; background: #e3f3e9; }
+  .dusen.yanlis { border-color: var(--kirmizi); background: #fbe9e6; }
+  .sepetler { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; display: flex; gap: 6px; padding: 0 6px 6px; }
+  .sepet { flex: 1; border: none; border-radius: 12px 12px 16px 16px; background: var(--yesil); color: var(--krem); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 6px 4px 8px; position: relative; transition: background .2s, transform .15s; }
+  .sepet::before { content: ""; position: absolute; top: 8px; left: 12%; right: 12%; height: 26px; border: 3px solid var(--altin); border-bottom: none; border-radius: 40px 40px 0 0; }
+  .sepet .alt { font-size: 11px; font-weight: 600; opacity: .8; margin-top: 2px; }
+  .sepet:hover { transform: translateY(-2px); }
+  .sepet.iyi { background: #2e8b57; box-shadow: 0 0 0 4px #a6e3bf; transition: none; } .sepet.kotu { background: var(--kirmizi); box-shadow: 0 0 0 4px #f2b8ae; transition: none; }
+  .katman { position: absolute; inset: 0; background: rgba(250,244,228,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; gap: 10px; z-index: 5; }
+  .katman h3 { margin: 0; color: var(--yesil); font-size: 20px; }
+  .katman .alt-baslik { font-size: 13px; font-weight: 700; color: #a8802f; letter-spacing: .5px; }
+  .tanimlar { display: grid; gap: 6px; text-align: left; max-width: 470px; width: 100%; }
+  .tanimlar div { background: #fff; border-left: 4px solid var(--altin); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; line-height: 1.35; }
+  .tanimlar b { color: var(--yesil); }
+  .bildirim { position: absolute; left: 8px; right: 8px; top: 8px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 18px rgba(0,0,0,.15); z-index: 4; cursor: pointer; }
+  .bildirim.iyi { background: #e3f3e9; color: #1f5e3b; } .bildirim.kotu { background: #fbe9e6; color: #8a2f21; }
+  .bildirim small { display: block; opacity: .75; font-size: 12px; margin-top: 3px; }
+  .ipucu { text-align: center; font-size: 12.5px; color: var(--gri); margin-top: 8px; }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 23px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); }
+  .istat span { font-size: 12.5px; color: var(--gri); }
+  .tekrar { text-align: left; margin: 0 0 18px; }
+  .tekrar h3 { font-size: 16px; color: var(--yesil); margin: 0 0 8px; }
+  .tekrar ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
+  .tekrar li b { color: #2e8b57; }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) { body { padding: 6px; } .govde { padding: 12px; } .sahne { height: 400px; } .dusen { font-size: 13.5px; padding: 8px; } .sepet { font-size: 13px; } .ust h1 { font-size: 16.5px; } }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik"></h1><div class="konu" id="konu"></div></div>
+    <div class="rozet" id="rozet">⭐ 0</div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#164838" stroke="#d6ac52" stroke-width="5"/>
+        <rect x="36" y="20" width="28" height="16" rx="4" fill="#faf4e4"/>
+        <path d="M50 40 v10" stroke="#d6ac52" stroke-width="3" stroke-dasharray="3 3"/>
+        <path d="M26 56 h48 l-6 22 h-36 Z" fill="#d6ac52"/>
+        <path d="M32 56 a18 14 0 0 1 36 0" fill="none" stroke="#faf4e4" stroke-width="3"/>
+      </svg>
+      <h2>Hangi sepete?</h2>
+      <p id="girisYazi"></p>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not"></p>
+      <button class="btn btn-ana" id="basla" type="button">Oyuna Başla</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="durum">
+        <span id="bolumYazi">1. Bölüm</span>
+        <span class="can" id="canlar"></span>
+        <span>Puan <b id="puanYazi">0</b></span>
+      </div>
+      <div class="sahne" id="sahne">
+        <div id="seritler"></div>
+        <div class="dusen" id="dusen" hidden></div>
+        <div class="sepetler" id="sepetler"></div>
+        <div class="bildirim" id="bildirim" hidden aria-live="polite"></div>
+        <div class="katman" id="katman" hidden></div>
+      </div>
+      <div class="ipucu">Sepete dokun ya da ◀ ▶ ile kartı kaydır, ▼ ile hızlıca bırak.</div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2 id="sonucBaslik"></h2>
+      <div class="istat">
+        <div><b id="sonPuan">0</b><span>Puan</span></div>
+        <div><b id="sonDogru">0</b><span>Doğru sepet</span></div>
+      </div>
+      <div class="tekrar" id="tekrarKutu"><h3>Gözden geçirelim</h3><ol id="tekrarListe"></ol></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  BÖLÜMLERİ VE DAVRANIŞLARI BURADAN DÜZENLEYİN
+//  Her bölümde sepetler ve o sepetlere ait davranışlar (ornekler) vardır.
+//  Her bölümde her sepetten "sepetBasina" kadar davranış rastgele seçilir.
+// =====================================================================
+const AYARLAR = {
+  baslik: "Fıkıh Sepet Oyunu",
+  konu: "Lise • Teklifî Hükümler",
+  girisYazi: "Düşen davranışı hükmüne göre doğru sepete at!",
+  not: "Hükümler, 10. sınıf Fıkıh ders kitabındaki Hanefi sınıflandırmasına göredir.",
+  can: 3,
+  dususSuresi: 8     // Kartın yere inme süresi (saniye); bölümler ilerledikçe kısalır
+};
+
+const BOLUMLER = [
+  {
+    ad: "Emredilen Fiiller",
+    sepetBasina: 2,
+    sepetler: [
+      { ad: "Farz", tanim: "Kesin ve bağlayıcı delille yapılması istenen fiil.",
+        ornekler: [
+          ["Beş vakit namaz kılmak", "Beş vakit namaz kesin delille emredilmiş bir farzdır."],
+          ["Ramazan orucunu tutmak", "Ramazan orucu farzdır ve hicretin ikinci yılında farz kılınmıştır."],
+          ["Zengin olanın zekât vermesi", "Zekât, şartlarını taşıyan Müslümana farzdır."],
+          ["Gücü yetenin hacca gitmesi", "Hac, gücü yeten Müslümana ömründe bir kez farzdır."]
+        ] },
+      { ad: "Vacip", tanim: "Bağlayıcılığı zannî (kesinlik ifade etmeyen) delille sabit olan fiil.",
+        ornekler: [
+          ["Vitir namazı kılmak", "Hanefilere göre vitir namazı vaciptir."],
+          ["Bayram namazı kılmak", "Hanefilere göre bayram namazı vaciptir."],
+          ["İmkânı olanın kurban kesmesi", "Hanefilere göre kurban kesmek vaciptir."],
+          ["Namazda Fatiha suresini okumak", "Namazda Fatiha okumak vaciptir."],
+          ["Fitre (fıtır sadakası) vermek", "Fıtır sadakası vacip hükmündedir ve bayram namazına kadar verilmelidir."],
+          ["Adak orucunu tutmak", "Bir dileğe bağlı olarak adanan oruç vaciptir."]
+        ] },
+      { ad: "Sünnet", alt: "Mendup", tanim: "Yapılması teşvik edilen, ancak kesin olarak istenmeyen fiil.",
+        ornekler: [
+          ["Sabah namazının sünnetini kılmak", "Sabah namazının sünneti sünnet-i müekkededir."],
+          ["İkindi namazının sünnetini kılmak", "İkindinin sünneti sünnet-i gayrimüekkededir."],
+          ["Teravih namazı kılmak", "Teravih, sünnet-i müekkede hükmündedir."],
+          ["Peygamberimizin yeme içme adabına uymak", "Bu tür davranışlar sünnet-i zevaid olarak adlandırılır."],
+          ["Pazartesi ve perşembe nafile oruç tutmak", "Bu günlerde nafile oruç tutmak tavsiye edilmiştir."]
+        ] }
+    ]
+  },
+  {
+    ad: "Serbest Bırakılan ve Yasaklanan Fiiller",
+    sepetBasina: 2,
+    sepetler: [
+      { ad: "Mübah", tanim: "Yapılması ya da yapılmaması serbest bırakılan fiil.",
+        ornekler: [
+          ["Gezip dolaşmak", "Gezip dolaşmak mübahtır."],
+          ["Uyumak", "Uyumak mübah bir fiildir; ancak aşırılık mübahlığı ortadan kaldırabilir."],
+          ["Yemeğin çeşidini seçmek", "Yemeğin çeşidini ve vaktini seçmek mübahtır."],
+          ["Avlanmak", "Avlanmak mübah fiillerdendir."],
+          ["Spor yapmak", "Spor yapmak mübahtır; güzel bir niyetle yapılırsa sevaba dönüşebilir."]
+        ] },
+      { ad: "Mekruh", tanim: "Yapılmaması kesin olmayan bir şekilde istenen fiil.",
+        ornekler: [
+          ["Soğan, sarımsak yiyip camiye gitmek", "Bu davranış tenzîhen mekruhtur."],
+          ["Pazarlığı süren bir malı almaya kalkışmak", "Hanefilere göre bu davranış tahrîmen mekruhtur."],
+          ["Abdest alırken suyu israf etmek", "Abdestte suyu israf etmek mekruhtur."],
+          ["Namazda gereksiz yere elbisesiyle oynamak", "Namazda gereksiz hareketler mekruhtur."]
+        ] },
+      { ad: "Haram", tanim: "Kesin ve bağlayıcı şekilde yasaklanan fiil.",
+        ornekler: [
+          ["Yalan söylemek", "Yalan söylemek haramdır."],
+          ["İçki içmek", "İçki içmek kesin olarak haramdır."],
+          ["Uyuşturucu kullanmak", "Uyuşturucu kullanmak haramdır."],
+          ["Gıybet etmek", "Gıybet, Kur'an-ı Kerim'de yasaklanmış bir haramdır."],
+          ["Hırsızlık yapmak", "Hırsızlık haramdır."]
+        ] }
+    ]
+  },
+  {
+    ad: "Farzın Çeşitleri",
+    sepetBasina: 3,
+    sepetler: [
+      { ad: "Farz-ı Ayn", tanim: "Her mükellefin tek tek yapması gereken farz.",
+        ornekler: [
+          ["Beş vakit namaz", "Beş vakit namaz her mükellefe farzdır (farz-ı ayn)."],
+          ["Ramazan orucu", "Ramazan orucu her mükellefe farzdır (farz-ı ayn)."],
+          ["Zekât", "Zekât, şartlarını taşıyan herkese farzdır (farz-ı ayn)."],
+          ["Hac", "Hac, gücü yeten herkese farzdır (farz-ı ayn)."]
+        ] },
+      { ad: "Farz-ı Kifaye", tanim: "Toplumun bir kısmı yerine getirince diğerlerinden düşen farz.",
+        ornekler: [
+          ["Cenaze namazı kılmak", "Yeterli sayıda kişi kılınca diğerlerinden sorumluluk düşer (farz-ı kifaye)."],
+          ["Ölüyü yıkamak", "Ölüyü yıkamak farz-ı kifayedir."],
+          ["İlimle meşgul olup uzmanlaşmak", "Toplumda ilimle uğraşanların bulunması farz-ı kifayedir."],
+          ["Şahitlik yapmak", "Şahitlik farz-ı kifaye örneklerindendir."]
+        ] }
+    ]
+  }
+];
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+let bolumNo = 0, kuyruk = [], aktif = null, serit = 1, seritSayisi = 3, y = 0, hiz = 0, hizli = false;
+let puan = 0, dogruSayisi = 0, toplam = 0, can = 3, kayit = [], durum = "bekle", sonZaman = 0, bekleme = null, cizimBasladi = false;
+
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+
+function hazirla() {
+  document.title = AYARLAR.baslik;
+  $("#baslik").textContent = AYARLAR.baslik;
+  $("#konu").textContent = AYARLAR.konu;
+  $("#girisYazi").textContent = AYARLAR.girisYazi;
+  $("#not").textContent = AYARLAR.not;
+  [
+    "🧺 " + BOLUMLER.length + " bölüm var, her bölümde farklı sepetler bulunur",
+    "⬇️ Yukarıdan bir davranış düşer; onu hükmünün yazdığı sepete at",
+    "👆 Sepete dokun ya da ◀ ▶ tuşlarıyla kaydır, ▼ ile hızlı bırak",
+    "❤️ Kart, altındaki sepete düşer; yanlış sepet bir hak götürür (" + AYARLAR.can + " hakkın var)"
+  ].forEach(t => { const li = document.createElement("li"); li.textContent = t; $("#kurallar").appendChild(li); });
+}
+
+function canYaz() {
+  const k = $("#canlar"); k.textContent = "";
+  for (let i = 0; i < AYARLAR.can; i++) { const s = document.createElement("span"); s.textContent = "❤️"; if (i >= can) s.className = "yok"; k.appendChild(s); }
+  $("#puanYazi").textContent = puan;
+  $("#rozet").textContent = "⭐ " + puan;
+}
+
+function basla() {
+  bolumNo = 0; puan = 0; dogruSayisi = 0; toplam = 0; can = AYARLAR.can; kayit = [];
+  ekranGoster("oyun");
+  canYaz();
+  if (!cizimBasladi) { cizimBasladi = true; requestAnimationFrame(dongu); }
+  bolumGiris();
+}
+
+function bolum() { return BOLUMLER[bolumNo]; }
+
+function bolumGiris() {
+  durum = "bekle";
+  const b = bolum();
+  seritSayisi = b.sepetler.length;
+  $("#bolumYazi").textContent = (bolumNo + 1) + ". Bölüm / " + BOLUMLER.length;
+  // Şeritler ve sepetler
+  const sr = $("#seritler"); sr.innerHTML = "";
+  for (let i = 1; i < seritSayisi; i++) { const d = document.createElement("div"); d.className = "serit"; d.style.left = (i * 100 / seritSayisi) + "%"; sr.appendChild(d); }
+  const sp = $("#sepetler"); sp.innerHTML = "";
+  b.sepetler.forEach((s, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "sepet";
+    btn.innerHTML = '<span class="ad"></span>' + (s.alt ? '<span class="alt"></span>' : "");
+    btn.querySelector(".ad").textContent = s.ad;
+    if (s.alt) btn.querySelector(".alt").textContent = "(" + s.alt + ")";
+    btn.addEventListener("click", () => sepeteAt(i));
+    sp.appendChild(btn);
+  });
+  $("#dusen").hidden = true;
+  $("#bildirim").hidden = true;
+  // Kuyruk: her sepetten eşit sayıda örnek
+  kuyruk = karistir(b.sepetler.flatMap((s, i) => karistir(s.ornekler).slice(0, b.sepetBasina).map(o => ({ metin: o[0], aciklama: o[1], sepet: i }))));
+  // Tanım ekranı
+  const k = $("#katman");
+  k.innerHTML = "";
+  const ab = document.createElement("div"); ab.className = "alt-baslik"; ab.textContent = (bolumNo + 1) + ". BÖLÜM";
+  const h = document.createElement("h3"); h.textContent = b.ad;
+  const t = document.createElement("div"); t.className = "tanimlar";
+  b.sepetler.forEach(s => { const d = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = s.ad + (s.alt ? " (" + s.alt + ")" : "") + ": "; d.append(bb, document.createTextNode(s.tanim)); t.appendChild(d); });
+  const btn = document.createElement("button"); btn.className = "btn btn-ana"; btn.type = "button"; btn.textContent = "Bölüme Başla";
+  btn.addEventListener("click", () => { k.hidden = true; sonrakiKart(); });
+  k.append(ab, h, t, btn);
+  k.hidden = false;
+  btn.focus();
+}
+
+function seritX(n) {
+  const w = $("#sahne").clientWidth;
+  const sw = w / seritSayisi;
+  const kartW = Math.min(sw - 14, 220);
+  return { left: n * sw + (sw - kartW) / 2, width: kartW };
+}
+
+function sonrakiKart() {
+  if (!kuyruk.length) { bolumBitti(); return; }
+  aktif = kuyruk.shift();
+  serit = seritSayisi === 3 ? 1 : Math.floor(Math.random() * seritSayisi);
+  const d = $("#dusen");
+  d.className = "dusen";
+  d.textContent = aktif.metin;
+  const p = seritX(serit);
+  d.style.transition = "none";
+  d.style.width = p.width + "px"; d.style.left = p.left + "px";
+  d.hidden = false;
+  y = -d.offsetHeight - 4;
+  d.style.transform = "translateY(" + y + "px)";
+  void d.offsetWidth;
+  d.style.transition = "";
+  const sure = Math.max(4.5, AYARLAR.dususSuresi - bolumNo * 1.2);
+  hiz = ($("#sahne").clientHeight - 96 + d.offsetHeight) / sure;
+  hizli = false;
+  durum = "dusuyor";
+}
+
+function seritDegis(n) {
+  if (durum !== "dusuyor") return;
+  serit = Math.max(0, Math.min(seritSayisi - 1, n));
+  const p = seritX(serit);
+  $("#dusen").style.left = p.left + "px";
+}
+
+function sepeteAt(i) {
+  if (durum === "geribildirim") { devam(); return; }
+  if (durum !== "dusuyor") return;
+  seritDegis(i);
+  hizli = true;
+}
+
+function dongu(t) {
+  requestAnimationFrame(dongu);
+  const dt = Math.min(.05, (t - (sonZaman || t)) / 1000);
+  sonZaman = t;
+  if (durum !== "dusuyor") return;
+  const d = $("#dusen");
+  y += hiz * (hizli ? 5 : 1) * dt;
+  d.style.transform = "translateY(" + y + "px)";
+  const zemin = $("#sahne").clientHeight - 96;
+  if (y + d.offsetHeight >= zemin + 6) degerlendir();
+}
+
+function degerlendir() {
+  durum = "geribildirim";
+  const b = bolum();
+  const dogru = serit === aktif.sepet;
+  toplam++;
+  const d = $("#dusen");
+  const sepetEl = $("#sepetler").children;
+  sepetEl[aktif.sepet].classList.add("iyi");
+  const bd = $("#bildirim");
+  bd.textContent = "";
+  const kalin = document.createElement("strong");
+  if (dogru) {
+    puan += 10; dogruSayisi++;
+    d.classList.add("dogru");
+    kalin.textContent = "Doğru! " + b.sepetler[aktif.sepet].ad + ". ";
+    bd.className = "bildirim iyi";
+  } else {
+    can--;
+    d.classList.add("yanlis");
+    sepetEl[serit].classList.add("kotu");
+    kayit.push({ metin: aktif.metin, dogru: b.sepetler[aktif.sepet].ad, verilen: b.sepetler[serit].ad, aciklama: aktif.aciklama });
+    kalin.textContent = "Yanlış sepet! Doğrusu: " + b.sepetler[aktif.sepet].ad + ". ";
+    bd.className = "bildirim kotu";
+  }
+  const ipucu = document.createElement("small");
+  ipucu.textContent = "Devam etmek için dokun ya da Enter'a bas";
+  bd.append(kalin, document.createTextNode(aktif.aciklama), ipucu);
+  bd.hidden = false;
+  canYaz();
+  clearTimeout(bekleme);
+  bekleme = setTimeout(devam, dogru ? 2200 : 5000);
+}
+
+function devam() {
+  if (durum !== "geribildirim") return;
+  clearTimeout(bekleme);
+  $("#bildirim").hidden = true;
+  [...$("#sepetler").children].forEach(s => s.classList.remove("iyi", "kotu"));
+  $("#dusen").hidden = true;
+  if (can <= 0) { bitir(false); return; }
+  durum = "bekle";
+  setTimeout(sonrakiKart, 250);
+}
+
+function bolumBitti() {
+  bolumNo++;
+  if (bolumNo >= BOLUMLER.length) { bitir(true); return; }
+  bolumGiris();
+}
+
+function bitir(tamam) {
+  durum = "bitti";
+  const oran = toplam ? dogruSayisi / toplam : 0;
+  const yildiz = !tamam ? 0 : can === AYARLAR.can ? 3 : can >= 2 ? 2 : 1;
+  const yz = $("#yildizlar"); yz.innerHTML = "";
+  for (let i = 0; i < 3; i++) { const s = document.createElement("span"); s.textContent = "★"; if (i >= yildiz) s.className = "bos"; yz.appendChild(s); }
+  $("#sonucBaslik").textContent = tamam ? (yildiz === 3 ? "Mükemmel, hepsi doğru sepette! 🌟" : "Tebrikler, bütün bölümleri bitirdin! 👍") : "Hakların bitti, bir daha dene! 💪";
+  $("#sonPuan").textContent = puan;
+  $("#sonDogru").textContent = dogruSayisi + "/" + toplam;
+  $("#yeniden").textContent = tamam ? "Tekrar Oyna" : "Tekrar Dene";
+  const ol = $("#tekrarListe"); ol.innerHTML = "";
+  $("#tekrarKutu").hidden = !kayit.length;
+  kayit.forEach(k => {
+    const li = document.createElement("li");
+    const bb = document.createElement("b"); bb.textContent = k.dogru;
+    li.append(k.metin + " → ", bb, " (senin seçimin: " + k.verilen + "). " + k.aciklama);
+    ol.appendChild(li);
+  });
+  ekranGoster("sonuc");
+  $("#yeniden").focus();
+}
+
+// ---------- Kontroller ----------
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif")) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (durum === "dusuyor") {
+    if (k === "ArrowLeft" || k === "a") { e.preventDefault(); seritDegis(serit - 1); }
+    else if (k === "ArrowRight" || k === "d") { e.preventDefault(); seritDegis(serit + 1); }
+    else if (k === "ArrowDown" || k === "s" || k === " ") { e.preventDefault(); hizli = true; }
+    else if (/^[1-3]$/.test(k) && +k <= seritSayisi) { e.preventDefault(); sepeteAt(+k - 1); }
+  } else if (durum === "geribildirim" && (k === "Enter" || k === " ")) { e.preventDefault(); devam(); }
+});
+$("#bildirim").addEventListener("click", devam);
+
+// Kartı parmakla/fareyle yatay sürükleme
+let surukle = null;
+const sahne = $("#sahne");
+$("#dusen").addEventListener("pointerdown", e => {
+  if (durum !== "dusuyor") return;
+  e.preventDefault();
+  $("#dusen").setPointerCapture(e.pointerId);
+  surukle = e.pointerId;
+});
+$("#dusen").addEventListener("pointermove", e => {
+  if (surukle !== e.pointerId) return;
+  const r = sahne.getBoundingClientRect();
+  seritDegis(Math.floor((e.clientX - r.left) / (r.width / seritSayisi)));
+});
+["pointerup", "pointercancel"].forEach(t => $("#dusen").addEventListener(t, () => { surukle = null; }));
+window.addEventListener("resize", () => { if (durum === "dusuyor") seritDegis(serit); });
+
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>
