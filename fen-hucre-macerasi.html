@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hücre Macerası</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 760px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: linear-gradient(90deg, #164838, #1f6b52); color: var(--krem); padding: 12px 18px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; } .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .ust-sag { display: flex; gap: 8px; align-items: center; }
+  .rozet { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ses { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); color: var(--krem); border-radius: 999px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+  .govde { padding: 14px 16px 16px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris h2 { color: var(--yesil); font-size: 25px; margin: 6px 0 4px; }
+  .giris p { color: var(--gri); margin: 0 0 12px; }
+  .bilgi-kutu { background: #f1fbf4; border: 2px dashed #8fd18f; border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #1f5e3b; margin: 0 auto 12px; max-width: 560px; text-align: left; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 540px; text-align: left; display: grid; gap: 7px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; }
+  .turlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 14px; }
+  .turlar span { font-size: 13.5px; font-weight: 700; border-radius: 999px; padding: 6px 13px; color: #fff; }
+  .not { font-size: 12.5px; color: var(--gri); font-style: italic; margin: 0 0 14px !important; }
+  .btn { font: inherit; font-weight: 800; font-size: 16px; border: none; border-radius: 12px; padding: 12px 26px; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); box-shadow: 0 4px 0 #0c2f24; } .btn-ana:hover { background: var(--yesil2); }
+  .btn-ana:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c2f24; }
+  .ust-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tur-ad { font-size: 13px; font-weight: 800; color: #fff; border-radius: 999px; padding: 5px 12px; }
+  .ilerleme { flex: 1; min-width: 120px; height: 10px; background: #efe7cf; border-radius: 999px; overflow: hidden; }
+  .ilerleme div { height: 100%; width: 0; background: var(--altin); transition: width .3s; }
+  .hata-say { font-size: 13.5px; font-weight: 700; color: var(--gri); white-space: nowrap; }
+  .gorev { position: relative; background: linear-gradient(180deg, #fffaf0, #faf4e4); border: 2px solid var(--altin); border-radius: 14px; padding: 12px 16px 10px; min-height: 64px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; flex-wrap: wrap; }
+  .gorev .etiket { position: absolute; top: -11px; left: 14px; background: var(--yesil); color: var(--krem); font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+  .gorev .ana { font-size: 17px; font-weight: 700; color: var(--yesil); line-height: 1.4; }
+  .mikroskop { position: relative; margin-top: 10px; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f2fbff 55%, #d9eef7 100%); border: 2px solid #cbe7f3; }
+  .mikroskop svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .arac { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 8px 0; }
+  .hucre-sec { display: flex; gap: 4px; margin-left: auto; }
+  .hucre-sec button { font: inherit; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 6px 12px; border: 2px solid #cfe3ea; background: #fff; color: var(--yesil); cursor: pointer; }
+  .hucre-sec button.aktif { background: var(--yesil); color: #fff; border-color: var(--yesil); }
+  .kesif-say { background: #fff; border: 2px solid var(--altin); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 800; color: #7a5a14; }
+  .org { cursor: pointer; }
+  .org .vurgu { fill: none; stroke: transparent; stroke-width: 4; stroke-dasharray: 6 4; }
+  .org:hover .vurgu { stroke: rgba(214,172,82,.8); }
+  .org.ipuc .vurgu { stroke: var(--altin); stroke-dasharray: none; animation: yanip .8s infinite; }
+  .org.sall { animation: sall .4s; transform-box: fill-box; transform-origin: center; }
+  @keyframes yanip { 50% { stroke-opacity: .2; } }
+  @keyframes sall { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .etiket-svg { pointer-events: none; }
+  .bilgi-karti { display: flex; gap: 12px; align-items: center; background: #f7fbfd; border: 2px solid #cbe7f3; border-radius: 14px; padding: 10px 12px; margin-top: 8px; min-height: 76px; }
+  .bilgi-karti .ikon { width: 56px; height: 56px; flex: none; }
+  .bilgi-karti b { color: var(--yesil); font-size: 16px; }
+  .bilgi-karti .yer { display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: 6px; color: #fff; vertical-align: middle; }
+  .bilgi-karti p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; }
+  /* 3. aşama */
+  .kart-yeri { display: flex; justify-content: center; min-height: 120px; align-items: center; margin-top: 10px; }
+  .orgkart { background: #fff; border: 3px solid var(--altin); border-radius: 16px; padding: 8px 16px; text-align: center; box-shadow: 0 6px 14px rgba(0,0,0,.1); min-width: 200px; }
+  .orgkart svg { width: 64px; height: 64px; display: block; margin: 0 auto 2px; }
+  .orgkart b { color: var(--yesil); font-size: 17px; }
+  .orgkart.sall { animation: sall .4s; }
+  .kutular { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .kutu { font: inherit; border: 3px dashed; border-radius: 16px; padding: 10px 6px; min-height: 130px; background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .15s; }
+  .kutu:hover { transform: translateY(-2px); }
+  .kutu .baslik { font-weight: 800; font-size: 15px; }
+  .kutu .icerik { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+  .kutu .icerik span { font-size: 11.5px; background: var(--krem); border-radius: 6px; padding: 2px 6px; font-weight: 700; color: var(--yesil); }
+  .kutu.bitki { border-color: #2e8b57; color: #2e7d4f; } .kutu.ortak { border-color: #d6ac52; color: #9a7425; } .kutu.hayvan { border-color: #e8811a; color: #b85f0c; }
+  .kutu.iyi { background: #e3f3e9; } .kutu.kotu { background: #fbe9e6; animation: sall .4s; }
+  /* 4. aşama */
+  .merdiven { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; margin-top: 10px; min-height: 190px; }
+  .basamak { border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #e9f7ff, #cbe7f3); border: 2px solid #9fd2ea; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 6px 4px; text-align: center; font-size: 12px; font-weight: 800; color: #1f5e7a; }
+  .basamak .yer { font-size: 30px; min-height: 40px; }
+  .basamak.dolu { background: linear-gradient(180deg, #f1fbf4, #c9ecd3); border-color: #5cc46a; }
+  .secim-kartlari { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .secim { font: inherit; background: #fff; border: 3px solid var(--altin); border-radius: 14px; padding: 8px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 800; color: var(--yesil); }
+  .secim span { font-size: 30px; }
+  .secim:disabled { opacity: .25; cursor: default; }
+  .secim.sall { animation: sall .4s; border-color: var(--kirmizi); }
+  .geri { min-height: 48px; margin-top: 8px; border-radius: 12px; padding: 8px 14px; font-weight: 600; font-size: 14.5px; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; flex-wrap: wrap; }
+  .geri.bos { background: transparent; color: var(--gri); font-size: 13.5px; }
+  .geri.iyi { background: #e3f3e9; color: #1f5e3b; border: 2px solid #2e8b57; }
+  .geri.kotu { background: #fbe9e6; color: #8a2f21; border: 2px solid var(--kirmizi); }
+  .geri .btn { padding: 8px 18px; font-size: 14.5px; }
+  .katman { position: absolute; inset: -6px; background: rgba(22,72,56,.84); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 5; border-radius: 14px; }
+  .pencere { background: #fff; border-radius: 16px; padding: 16px 18px; width: 100%; max-width: 500px; max-height: 100%; overflow: auto; text-align: center; border: 3px solid var(--altin); }
+  .pencere .ust-yazi { font-size: 12px; font-weight: 800; color: #a8802f; letter-spacing: .6px; }
+  .pencere h3 { margin: 4px 0 8px; color: var(--yesil); font-size: 21px; }
+  .pencere p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; }
+  .pencere ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 5px; text-align: left; }
+  .pencere li { background: var(--krem); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; line-height: 1.35; }
+  .pencere li b { color: var(--yesil); }
+  .sarici { position: relative; }
+  .ipucu { text-align: center; font-size: 12.5px; color: var(--gri); margin-top: 8px; }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 24px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); } .istat span { font-size: 12.5px; color: var(--gri); }
+  .sozluk { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; text-align: left; margin-bottom: 16px; }
+  .sozluk > div { background: var(--krem); border-radius: 12px; padding: 8px; display: flex; gap: 8px; align-items: flex-start; }
+  .sozluk svg { width: 40px; height: 40px; flex: none; }
+  .sozluk b { color: var(--yesil); font-size: 14px; display: block; }
+  .sozluk small { font-size: 12.3px; line-height: 1.35; display: block; }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) {
+    body { padding: 4px; } .govde { padding: 10px; } .ust h1 { font-size: 16.5px; }
+    .gorev .ana { font-size: 15.5px; }
+    .kutu .baslik { font-size: 13px; } .kutu { min-height: 110px; }
+    .secim-kartlari { grid-template-columns: repeat(3, 1fr); }
+    .basamak { font-size: 10.5px; } .basamak .yer { font-size: 24px; }
+    .hucre-sec button { font-size: 12px; padding: 5px 9px; }
+  }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik">Hücre Macerası</h1><div class="konu" id="konu"></div></div>
+    <div class="ust-sag"><div class="rozet" id="rozet">⭐ 0</div><button class="ses" id="sesBtn" type="button" aria-label="Sesi aç/kapat">🔊</button></div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <div id="girisResim"></div>
+      <h2>Hücre Macerası</h2>
+      <p id="girisYazi"></p>
+      <div class="bilgi-kutu" id="bilgiKutu"></div>
+      <div class="turlar" id="turListe"></div>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not"></p>
+      <button class="btn btn-ana" id="basla" type="button">Mikroskoba Bak 🔬</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="ust-bar">
+        <span class="tur-ad" id="turAd">1. Aşama</span>
+        <div class="ilerleme"><div id="ilerleme"></div></div>
+        <span class="hata-say" id="hataSay">Hata: 0</span>
+      </div>
+      <div class="sarici">
+        <div class="gorev"><span class="etiket" id="gorevEtiket">Görev</span><div class="ana" id="gorevYazi"></div></div>
+        <div id="alan"></div>
+        <div class="geri bos" id="geri"></div>
+        <div class="katman" id="katman" hidden><div class="pencere" id="pencere"></div></div>
+      </div>
+      <div class="ipucu" id="ipucu"></div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2 id="sonBaslik">Tebrikler!</h2>
+      <div class="istat">
+        <div><b id="sonPuan">0</b><span>Puan</span></div>
+        <div><b id="sonHata">0</b><span>Hata</span></div>
+      </div>
+      <p style="color:var(--gri);margin:0 0 8px;font-weight:700">🧫 Hücre sözlüğün</p>
+      <div class="sozluk" id="sozluk"></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  Kaynak: MEB 5. Sınıf Fen Bilimleri Ders Kitabı (1. Kitap), 3. Ünite:
+//  Canlıların Yapısına Yolculuk — Hücre ve Organelleri; Hücre-Doku-Organ-Sistem-Organizma
+//  yer: "ortak" = bitki ve hayvan hücresinde, "bitki" = yalnız bitki, "hayvan" = hayvan hücresi
+// =====================================================================
+const AYARLAR = {
+  baslik: "Hücre Macerası",
+  konu: "Ortaokul 5. Sınıf • Fen Bilimleri • Hücre ve Organelleri",
+  not: "Bilgiler, 5. sınıf Fen Bilimleri ders kitabının “Canlıların Yapısına Yolculuk” ünitesinden alınmıştır."
+};
+const ORGANELLER = {
+  zar:       { ad: "Hücre zarı", yer: "ortak", gorev: "Hücreyi dışarıdan sararak ona şekil veren ince zardır. Hücreye madde giriş çıkışını sağlar; seçici geçirgendir." },
+  duvar:     { ad: "Hücre duvarı", yer: "bitki", gorev: "Bitki hücrelerinde hücre zarının dışında yer alır; hücreyi korur ve hücreye biçim verir." },
+  sitoplazma:{ ad: "Sitoplazma", yer: "ortak", gorev: "Hücredeki yaşamsal faaliyetleri gerçekleştiren, organelleri içinde bulunduran yarı akışkan ve saydam sıvıdır." },
+  cekirdek:  { ad: "Çekirdek", yer: "ortak", gorev: "Hücrenin yönetiminden sorumludur. Nesilden nesile aktarılan özellikleri taşıyan yapılar burada bulunur." },
+  mitokondri:{ ad: "Mitokondri", yer: "ortak", gorev: "Hücrenin ihtiyacı olan enerjiyi üreten organeldir." },
+  ribozom:   { ad: "Ribozom", yer: "ortak", gorev: "Hücrenin ihtiyacı olan proteini üreten yapıdır." },
+  golgi:     { ad: "Golgi cisimciği", yer: "ortak", gorev: "Salgı maddelerinin üretimi ve paketlenmesinde görevli organeldir." },
+  er:        { ad: "Endoplazmik retikulum", yer: "ortak", gorev: "Hücre içi madde iletiminde görevli organeldir." },
+  koful:     { ad: "Koful", yer: "ortak", gorev: "Su, besin ve atık maddeleri depolar. Bitki hücresinde büyük ve az sayıda, hayvan hücresinde küçük ve çok sayıdadır." },
+  kloroplast:{ ad: "Kloroplast", yer: "bitki", gorev: "Bitki hücrelerinde besin ve oksijen üretilmesini sağlar. Bitkilerin yeşil kısımlarında bulunur." },
+  lizozom:   { ad: "Lizozom", yer: "hayvanb", gorev: "Hücre içi sindirimde görevlidir. Hayvan hücrelerinde ve bazı bitki hücrelerinde bulunabilir." },
+  sentrozom: { ad: "Sentrozom", yer: "hayvan", gorev: "Hayvan hücrelerinde hücre bölünmesinde görev alan yapıdır." }
+};
+// 2. aşamada sorulacak görev ipuçları (kitaptaki tanımlara göre)
+const BUL = {
+  cekirdek: "Hücrenin yönetim merkezi! Göz rengi gibi özellikleri taşıyan yapılar bende.",
+  mitokondri: "Hücrenin enerji santraliyim: hücrenin ihtiyacı olan enerjiyi üretirim.",
+  golgi: "Salgı maddelerini üretir ve paketlerim. Hücrenin kargo şirketi gibiyim!",
+  koful: "Su, besin ve atıkları depolarım. Bitki hücresinde büyük ve az sayıdayım.",
+  kloroplast: "Bitkinin yeşil kısımlarındayım; besin ve oksijen üretilmesini sağlarım.",
+  ribozom: "Küçücüğüm ama önemliyim: hücrenin ihtiyacı olan proteini üretirim.",
+  lizozom: "Hücre içi sindirimde görevliyim.",
+  sentrozom: "Hayvan hücrelerinde hücre bölünmesinde görev alırım.",
+  er: "Hücre içinde maddeleri taşırım; madde iletim yolu gibiyim.",
+  zar: "Hücreyi dışarıdan sarar, şekil veririm. Madde giriş çıkışını kontrol ederim.",
+  duvar: "Bitki hücresinde zarın dışındayım; hücreyi korur, ona biçim veririm.",
+  sitoplazma: "Organelleri içinde bulunduran yarı akışkan, saydam sıvıyım."
+};
+const AYIR = [
+  ["Hücre duvarı", "bitki"], ["Kloroplast", "bitki"], ["Büyük ve az sayıda koful", "bitki"],
+  ["Sentrozom", "hayvan"], ["Küçük ve çok sayıda koful", "hayvan"],
+  ["Hücre zarı", "ortak"], ["Çekirdek", "ortak"], ["Sitoplazma", "ortak"], ["Mitokondri", "ortak"], ["Ribozom", "ortak"]
+];
+const BASAMAKLAR = [
+  { baslik: "İnsan vücudunda", seviyeler: [["🔸", "Kas hücresi", "Hücre"], ["🧶", "Kas dokusu", "Doku"], ["❤️", "Kalp", "Organ"], ["🩸", "Dolaşım sistemi", "Sistem"], ["🧍", "İnsan", "Organizma"]] },
+  { baslik: "Kitaptaki bina benzetmesi", seviyeler: [["🧱", "Tuğla", "Hücre"], ["🟫", "Duvar", "Doku"], ["🚪", "Oda", "Organ"], ["🏠", "Ev", "Sistem"], ["🏘️", "Köy", "Organizma"]] }
+];
+const ASAMALAR = [
+  { ad: "Hücreyi Keşfet", renk: "#2f8fd0", aciklama: "Mikroskopta bir hücre var! Organellere dokunarak görevlerini öğren. Hem hayvan hem bitki hücresine bak. En az 8 yapıyı keşfedince devam edebilirsin." },
+  { ad: "Organeli Bul", renk: "#22a877", aciklama: "Bir organel kendini anlatıyor. Hücrede o organeli bul ve üstüne dokun!" },
+  { ad: "Bitki mi, Hayvan mı?", renk: "#e8811a", aciklama: "Her kartı doğru kutuya koy: yalnız bitki hücresinde mi, yalnız hayvan hücresinde mi, yoksa ikisinde de mi var?" },
+  { ad: "Hücreden Organizmaya", renk: "#8c6ee6", aciklama: "Canlılar hücrelerden oluşur. Kartları en küçükten en büyüğe doğru sırayla seç: hücre → doku → organ → sistem → organizma." }
+];
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+let asama = 0, adim = 0, liste = [], puan = 0, hata = 0, asamaHata = 0, durum = "bekle", kilit = false, tip = "hayvan", kesfedilen = new Set(), deneme = 0, siradaki = 0;
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function el(etiket, sinif, metin) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+const YER = { ortak: ["İkisinde de", "#d6ac52"], bitki: ["Bitki", "#2e8b57"], hayvan: ["Hayvan", "#e8811a"], hayvanb: ["Hayvan · bazı bitki", "#e8811a"] };
+
+// ---------- Çizimler ----------
+const yuz = (x, y, s = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><circle cx="-5" cy="0" r="2.6" fill="#2a1a3a"/><circle cx="5" cy="0" r="2.6" fill="#2a1a3a"/><circle cx="-4.2" cy="-.8" r=".9" fill="#fff"/><circle cx="5.8" cy="-.8" r=".9" fill="#fff"/><path d="M-4 5 q4 4 8 0" stroke="#2a1a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="-9" cy="4" r="2" fill="#ff8fab" opacity=".6"/><circle cx="9" cy="4" r="2" fill="#ff8fab" opacity=".6"/></g>';
+const SEKIL = {
+  cekirdek: (x, y, r = 38) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#b39ddb" stroke="#7e57c2" stroke-width="4"/><circle cx="' + (x + r * .35) + '" cy="' + (y + r * .35) + '" r="' + r * .28 + '" fill="#7e57c2" opacity=".6"/>' + yuz(x - 4, y - 6, r / 34),
+  mitokondri: (x, y, a = 0) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')"><ellipse rx="30" ry="15" fill="#ffab66" stroke="#e8811a" stroke-width="3"/><path d="M-20 0 q5 -10 10 0 t10 0 t10 0 t10 0" stroke="#e8811a" stroke-width="2.5" fill="none"/>' + yuz(0, -3, .55) + '</g>',
+  golgi: (x, y) => '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="#2f8fd0" stroke-linecap="round"><path d="M-26 -12 q26 -14 52 0" stroke-width="6"/><path d="M-22 -2 q22 -12 44 0" stroke-width="6"/><path d="M-18 8 q18 -10 36 0" stroke-width="6"/><circle cx="30" cy="4" r="4" fill="#90caf9" stroke="none"/><circle cx="-30" cy="-6" r="3.5" fill="#90caf9" stroke="none"/></g>',
+  er: (x, y) => '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="#43a047" stroke-width="5" stroke-linecap="round"><path d="M-30 -14 q10 -10 20 0 t20 0 t20 0"/><path d="M-30 0 q10 -10 20 0 t20 0 t20 0"/><path d="M-30 14 q10 -10 20 0 t20 0 t20 0"/></g>',
+  ribozom: (x, y) => '<g fill="#5d4037">' + [[0, 0], [10, 6], [-8, 8], [4, -9], [16, -4], [-14, -4]].map(([a, b]) => '<circle cx="' + (x + a) + '" cy="' + (y + b) + '" r="3"/>').join("") + '</g>',
+  lizozom: (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="12" fill="#f48fb1" stroke="#d81b60" stroke-width="2.5"/><circle cx="' + (x - 3) + '" cy="' + (y + 2) + '" r="2.5" fill="#d81b60"/><circle cx="' + (x + 4) + '" cy="' + (y - 3) + '" r="2" fill="#d81b60"/>',
+  sentrozom: (x, y) => '<g transform="translate(' + x + ' ' + y + ')"><rect x="-14" y="-5" width="28" height="10" rx="4" fill="#ffd54f" stroke="#f9a825" stroke-width="2"/><rect x="-5" y="-14" width="10" height="28" rx="4" fill="#ffe082" stroke="#f9a825" stroke-width="2"/></g>',
+  koful: (x, y, rx, ry, yuzlu) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#bfe8ff" stroke="#4fa3ec" stroke-width="3" opacity=".95"/>' + (yuzlu ? yuz(x, y - 4, 1.1) : ""),
+  kloroplast: (x, y, a = 0) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')"><ellipse rx="24" ry="13" fill="#66bb6a" stroke="#2e7d32" stroke-width="3"/><g fill="#2e7d32"><rect x="-14" y="-6" width="6" height="12" rx="2"/><rect x="-3" y="-6" width="6" height="12" rx="2"/><rect x="8" y="-6" width="6" height="12" rx="2"/></g></g>'
+};
+function ikon(id) {
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("aria-hidden", "true");
+  const ic = {
+    zar: '<circle cx="50" cy="50" r="40" fill="#fff0f5" stroke="#f06292" stroke-width="7"/>',
+    duvar: '<rect x="10" y="10" width="80" height="80" rx="14" fill="#f1fbf4" stroke="#2e7d32" stroke-width="10"/><rect x="22" y="22" width="56" height="56" rx="8" fill="none" stroke="#f06292" stroke-width="4"/>',
+    sitoplazma: '<circle cx="50" cy="50" r="40" fill="#fff8e1" stroke="#ffe082" stroke-width="4"/><g fill="#ffd54f" opacity=".7"><circle cx="35" cy="40" r="4"/><circle cx="62" cy="58" r="5"/><circle cx="55" cy="32" r="3"/></g>',
+    cekirdek: SEKIL.cekirdek(50, 50, 36), mitokondri: SEKIL.mitokondri(50, 50, -15).replace('rotate(-15)', 'rotate(-15) scale(1.4)'),
+    golgi: SEKIL.golgi(50, 52).replace(')"', ') scale(1.4)"'), er: SEKIL.er(50, 50).replace(')"', ') scale(1.3)"'), ribozom: SEKIL.ribozom(50, 50).replace('<g fill', '<g transform="translate(-50 -50) scale(2)" fill'),
+    lizozom: SEKIL.lizozom(50, 50).replace(/r="12"/, 'r="30"'), sentrozom: SEKIL.sentrozom(50, 50).replace(')"', ') scale(2)"'),
+    koful: SEKIL.koful(50, 50, 38, 30, true), kloroplast: SEKIL.kloroplast(50, 50, -10).replace('rotate(-10)', 'rotate(-10) scale(1.6)')
+  }[id];
+  s.innerHTML = ic; return s;
+}
+
+// Hücre sahnesi: her organel tıklanabilir bir grup
+function hucreCiz() {
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 600 380");
+  const gruplar = [];
+  const ekle = (id, cizim, etiketXY, hitPath) => gruplar.push({ id, cizim, etiketXY, hitPath });
+  if (tip === "hayvan") {
+    ekle("sitoplazma", ['<ellipse cx="300" cy="195" rx="248" ry="160" fill="#fff8e1"/>' + [[180, 130], [420, 280], [230, 300], [460, 150], [350, 90]].map(([a, b]) => '<circle cx="' + a + '" cy="' + b + '" r="4" fill="#ffe082"/>').join("")], [120, 210], '<ellipse cx="300" cy="195" rx="240" ry="152" fill="#000" fill-opacity="0"/>');
+    ekle("zar", ['<ellipse cx="300" cy="195" rx="250" ry="162" fill="none" stroke="#f06292" stroke-width="9"/>'], [300, 26], '<ellipse cx="300" cy="195" rx="252" ry="164" fill="none" stroke="#000" stroke-opacity="0" stroke-width="26"/>');
+    ekle("er", [SEKIL.er(380, 140)], [380, 112]);
+    ekle("ribozom", [SEKIL.ribozom(430, 205)], [432, 180]);
+    ekle("golgi", [SEKIL.golgi(205, 270)], [205, 300]);
+    ekle("mitokondri", [SEKIL.mitokondri(165, 160, -20), SEKIL.mitokondri(420, 285, 15)], [165, 128]);
+    ekle("lizozom", [SEKIL.lizozom(340, 300), SEKIL.lizozom(255, 110)], [340, 328]);
+    ekle("sentrozom", [SEKIL.sentrozom(495, 250)], [495, 222]);
+    ekle("koful", [SEKIL.koful(125, 250, 16, 12), SEKIL.koful(250, 330, 14, 10), SEKIL.koful(470, 150, 15, 11)], [125, 280]);
+    ekle("cekirdek", [SEKIL.cekirdek(295, 200, 44)], [295, 262]);
+  } else {
+    ekle("duvar", ['<rect x="40" y="28" width="520" height="330" rx="26" fill="#e8f5e9" stroke="#2e7d32" stroke-width="12"/>'], [300, 20], '<rect x="40" y="28" width="520" height="330" rx="26" fill="none" stroke="#000" stroke-opacity="0" stroke-width="22"/>');
+    ekle("sitoplazma", ['<rect x="58" y="46" width="484" height="294" rx="16" fill="#fff8e1"/>' + [[100, 90], [500, 300], [110, 300], [490, 80]].map(([a, b]) => '<circle cx="' + a + '" cy="' + b + '" r="4" fill="#ffe082"/>').join("")], [150, 150], '<rect x="62" y="50" width="476" height="286" rx="14" fill="#000" fill-opacity="0"/>');
+    ekle("zar", ['<rect x="56" y="44" width="488" height="298" rx="18" fill="none" stroke="#f06292" stroke-width="5"/>'], [470, 60], '<rect x="56" y="44" width="488" height="298" rx="18" fill="none" stroke="#000" stroke-opacity="0" stroke-width="16"/>');
+    ekle("koful", [SEKIL.koful(300, 195, 110, 80, true)], [300, 262]);
+    ekle("er", [SEKIL.er(125, 288)], [150, 318]);
+    ekle("ribozom", [SEKIL.ribozom(170, 235)], [170, 258]);
+    ekle("golgi", [SEKIL.golgi(470, 290)], [470, 318]);
+    ekle("mitokondri", [SEKIL.mitokondri(470, 215, 20), SEKIL.mitokondri(140, 100, -10)], [470, 245]);
+    ekle("kloroplast", [SEKIL.kloroplast(225, 78, 10), SEKIL.kloroplast(375, 78, -12), SEKIL.kloroplast(300, 310, 0), SEKIL.kloroplast(95, 205, 80)], [300, 344]);
+    ekle("cekirdek", [SEKIL.cekirdek(470, 110, 28)], [470, 152]);
+  }
+  const ZEMIN = ["sitoplazma", "zar", "duvar"];
+  gruplar.forEach(gr => {
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "org"); g.dataset.id = gr.id;
+    g.innerHTML = (gr.hitPath || "") + gr.cizim.map(c => '<g class="parca">' + c + '</g>').join("");
+    g.addEventListener("pointerdown", e => { e.preventDefault(); orgSec(gr.id, g); });
+    svg.appendChild(g);
+    gr.g = g;
+  });
+  // her parçaya dokunma alanı ve vurgu çerçevesi
+  requestAnimationFrame(() => gruplar.forEach(gr => {
+    if (ZEMIN.includes(gr.id)) return;
+    gr.g.querySelectorAll(".parca").forEach(pc => {
+      let b; try { b = pc.getBBox(); } catch (e) { return; }
+      const hit = document.createElementNS(NS, "rect"); hit.setAttribute("x", b.x - 8); hit.setAttribute("y", b.y - 8); hit.setAttribute("width", b.width + 16); hit.setAttribute("height", b.height + 16); hit.setAttribute("rx", 10); hit.setAttribute("fill", "#000"); hit.setAttribute("fill-opacity", "0");
+      const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "vurgu"); r.setAttribute("x", b.x - 5); r.setAttribute("y", b.y - 5); r.setAttribute("width", b.width + 10); r.setAttribute("height", b.height + 10); r.setAttribute("rx", 10);
+      pc.insertBefore(hit, pc.firstChild); pc.appendChild(r);
+    });
+  }));
+  const et = document.createElementNS(NS, "g"); et.setAttribute("class", "etiket-svg"); et.id = "etiketler"; svg.appendChild(et);
+  svg.__gruplar = gruplar;
+  return svg;
+}
+function etiketKoy(id) {
+  const svg = document.querySelector("#mikroskop svg"); if (!svg) return; const gr = svg.__gruplar.find(x => x.id === id); if (!gr) return;
+  const et = svg.querySelector("#etiketler"); if (et.querySelector('[data-id="' + id + '"]')) return;
+  const [x, y] = gr.etiketXY, ad = ORGANELLER[id].ad, w = ad.length * 8.2 + 18;
+  const g = document.createElementNS(NS, "g"); g.dataset.id = id;
+  g.innerHTML = '<rect x="' + (x - w / 2) + '" y="' + (y - 13) + '" width="' + w + '" height="24" rx="12" fill="#fff" stroke="#164838" stroke-width="2" opacity=".95"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#164838" font-family="Segoe UI, Arial, sans-serif">' + ad + '</text>';
+  et.appendChild(g);
+}
+
+// ---------- Ses ----------
+let sesBaglam = null, sesAcik = true;
+function bip(f, sure = .1, tipS = "triangle", seviye = .06, kayma = 0, gecikme = 0) {
+  if (!sesAcik) return;
+  try { sesBaglam = sesBaglam || new (window.AudioContext || window.webkitAudioContext)(); const t0 = sesBaglam.currentTime + gecikme, o = sesBaglam.createOscillator(), gg = sesBaglam.createGain(); o.type = tipS; o.frequency.setValueAtTime(f, t0); if (kayma) o.frequency.linearRampToValueAtTime(Math.max(40, f + kayma), t0 + sure); gg.gain.setValueAtTime(seviye, t0); gg.gain.exponentialRampToValueAtTime(.0008, t0 + sure); o.connect(gg); gg.connect(sesBaglam.destination); o.start(t0); o.stop(t0 + sure + .02); } catch (e) {}
+}
+const SES = { dogru: () => [659, 784, 1046].forEach((f, i) => bip(f, .12, "triangle", .07, 0, i * .07)), yanlis: () => bip(220, .3, "sawtooth", .05, -100), tik: () => bip(620, .08, "sine", .06, 200), bitti: () => [523, 659, 784, 1046, 1318].forEach((f, i) => bip(f, .15, "triangle", .07, 0, i * .09)) };
+
+// ---------- Ortak ----------
+function hataYaz() { $("#hataSay").textContent = "Hata: " + asamaHata; }
+function puanYaz() { $("#rozet").textContent = "⭐ " + puan; }
+function ilerle(oran) { $("#ilerleme").style.width = (oran * 100) + "%"; }
+function geriBos(t) { const g = $("#geri"); g.className = "geri bos"; g.textContent = t || ""; }
+function geriBildir(tur, html, dugme) { const g = $("#geri"); g.className = "geri " + tur; g.innerHTML = "<span>" + html + "</span>"; if (dugme) { const b = el("button", "btn btn-ana", dugme.yazi); b.type = "button"; b.addEventListener("click", dugme.f); g.appendChild(b); } }
+function gorevYaz(etiket, metin) { $("#gorevEtiket").textContent = etiket; $("#gorevYazi").textContent = metin; }
+function pencereAc(html) { $("#pencere").innerHTML = html; $("#katman").hidden = false; const b = $("#pencere button"); if (b) b.focus({ preventScroll: true }); }
+function pencereKapat() { $("#katman").hidden = true; }
+function yanlisSay() { SES.yanlis(); hata++; asamaHata++; hataYaz(); }
+
+function mikroskopKur(secilebilir) {
+  const alan = $("#alan"); alan.innerHTML = "";
+  const m = el("div", "mikroskop"); m.id = "mikroskop";
+  const arac = el("div", "arac");
+  if (asama === 0) { const k = el("div", "kesif-say"); k.id = "kesifSay"; arac.appendChild(k); }
+  if (secilebilir) {
+    const sc = el("div", "hucre-sec");
+    [["hayvan", "🐾 Hayvan hücresi"], ["bitki", "🌿 Bitki hücresi"]].forEach(([t, y]) => { const b = el("button", t === tip ? "aktif" : "", y); b.type = "button"; b.addEventListener("click", () => { if (tip === t) return; tip = t; SES.tik(); mikroskopYenile(); }); sc.appendChild(b); });
+    arac.appendChild(sc);
+  }
+  if (arac.children.length) m.appendChild(arac);
+  m.appendChild(hucreCiz());
+  alan.appendChild(m);
+  if (asama === 0) { const bk = el("div", "bilgi-karti"); bk.id = "bilgiKarti"; bk.innerHTML = '<div style="color:var(--gri);font-weight:600;font-size:14px">👆 Bir organele dokun, görevini burada gör.</div>'; alan.appendChild(bk); kesifYaz(); }
+  requestAnimationFrame(() => (asama === 0 ? [...kesfedilen] : bulunanlar).forEach(id => { etiketKoy(id); const g = document.querySelector('.org[data-id="' + id + '"]'); if (g) g.classList.add("bulundu"); }));
+}
+function mikroskopYenile() { const eski = $("#mikroskop"); if (!eski) return; const yeni = hucreCiz(); eski.querySelector("svg").replaceWith(yeni); eski.querySelectorAll(".hucre-sec button").forEach((b, i) => b.classList.toggle("aktif", (i === 0 ? "hayvan" : "bitki") === tip)); requestAnimationFrame(() => (asama === 0 ? [...kesfedilen] : bulunanlar).forEach(id => { etiketKoy(id); const g = document.querySelector('.org[data-id="' + id + '"]'); if (g) g.classList.add("bulundu"); })); }
+let bulunanlar = [];
+
+function hazirla() {
+  document.title = AYARLAR.baslik; $("#baslik").textContent = AYARLAR.baslik; $("#konu").textContent = AYARLAR.konu; $("#not").textContent = AYARLAR.not;
+  $("#girisYazi").textContent = "Mikroskobun içine gir ve canlıların en küçük yapı birimi olan hücreyi keşfet!";
+  $("#bilgiKutu").innerHTML = "🔬 <b>Biliyor musun?</b> Robert Hooke 1665’te mikroskopla şişe mantarını inceledi ve gördüğü küçük odacıklara “hücre” anlamına gelen “cellula” adını verdi.";
+  const gr = $("#girisResim"); ["cekirdek", "mitokondri", "kloroplast", "koful"].forEach(id => { const s = ikon(id); s.setAttribute("width", 62); s.setAttribute("height", 62); s.style.margin = "0 4px"; gr.appendChild(s); });
+  ASAMALAR.forEach((a, i) => { const s = el("span", "", (i + 1) + ". " + a.ad); s.style.background = a.renk; $("#turListe").appendChild(s); });
+  ["🔍 Organellere dokunarak görevlerini öğren.", "🎯 Kendini anlatan organeli hücrede bul.", "📦 Yapıları bitki, hayvan ya da ikisinde de diye ayır.", "🪜 Hücreden organizmaya doğru basamakları sırala."].forEach(t => $("#kurallar").appendChild(el("li", "", t)));
+}
+
+function asamaBasla(n) {
+  asama = n; adim = 0; asamaHata = 0; deneme = 0; hataYaz(); kilit = false;
+  const a = ASAMALAR[n];
+  $("#turAd").textContent = (n + 1) + ". Aşama · " + a.ad; $("#turAd").style.background = a.renk;
+  $("#alan").innerHTML = ""; gorevYaz("", ""); geriBos("");
+  if (n === 0) { tip = "hayvan"; kesfedilen = new Set(); mikroskopKur(true); gorevYaz("Keşif", "Organellere dokun ve görevlerini öğren. Bitki hücresine geçmeyi unutma!"); $("#ipucu").textContent = "Organellere dokun · Sağ üstten hücre çeşidini değiştir"; ilerle(0); }
+  else if (n === 1) { liste = karistir(Object.keys(BUL)).slice(0, 8); bulunanlar = []; $("#ipucu").textContent = "Hücrede doğru organele dokun"; }
+  else if (n === 2) { liste = karistir(AYIR).slice(0, 10); ayirKur(); $("#ipucu").textContent = "Doğru kutuya dokun · Klavyede 1, 2, 3"; }
+  else { liste = BASAMAKLAR; $("#ipucu").textContent = "Kartları küçükten büyüğe doğru seç"; }
+  pencereAc('<div class="ust-yazi">' + (n + 1) + '. AŞAMA / ' + ASAMALAR.length + '</div><h3></h3><p></p><button class="btn btn-ana" type="button" id="asamaBasla">Başla ▶</button>');
+  $("#pencere h3").textContent = a.ad; $("#pencere p").textContent = a.aciklama;
+  $("#asamaBasla").addEventListener("click", () => { pencereKapat(); durum = "oyun"; if (n !== 0) adimGoster(); });
+}
+function adimGoster() {
+  kilit = false; deneme = 0;
+  if (asama === 1) { ilerle(adim / liste.length); if (adim >= liste.length) return asamaBitti(); bulAdim(); }
+  else if (asama === 2) { ilerle(adim / liste.length); if (adim >= liste.length) return asamaBitti(); ayirAdim(); }
+  else if (asama === 3) { ilerle(adim / liste.length); if (adim >= liste.length) return asamaBitti(); sirAdim(); }
+}
+
+// ---------- Organel tıklama (1. ve 2. aşama) ----------
+function orgSec(id, g) {
+  if (durum !== "oyun" || kilit) return;
+  if (asama === 0) {
+    SES.tik(); kesfedilen.add(id); etiketKoy(id); g.classList.add("bulundu");
+    const o = ORGANELLER[id], bk = $("#bilgiKarti"); bk.innerHTML = "";
+    bk.appendChild(ikon(id)); bk.lastChild.setAttribute("class", "ikon");
+    const m = el("div"); m.innerHTML = "<b></b><span class='yer'></span><p></p>"; m.querySelector("b").textContent = o.ad; const y = m.querySelector(".yer"); y.textContent = YER[o.yer][0]; y.style.background = YER[o.yer][1]; m.querySelector("p").textContent = o.gorev; bk.appendChild(m);
+    kesifYaz();
+  } else if (asama === 1) {
+    const hedef = liste[adim];
+    if (id === hedef) {
+      kilit = true; SES.dogru(); puan += deneme ? 5 : 10; puanYaz(); bulunanlar.push(id); etiketKoy(id); g.classList.add("bulundu"); g.classList.remove("ipuc");
+      geriBildir("iyi", "✓ Buldun! <b>" + ORGANELLER[id].ad + "</b>: " + ORGANELLER[id].gorev);
+      adim++; setTimeout(adimGoster, 2300);
+    } else if ((id === "sitoplazma" || id === "zar" || id === "duvar") && !["sitoplazma", "zar", "duvar"].includes(hedef)) {
+      geriBildir("kotu", "Burası <b>" + ORGANELLER[id].ad + "</b>. Aradığın organel biraz daha küçük; dikkatlice bak! 🔍");
+    } else {
+      yanlisSay(); deneme++; g.classList.remove("sall"); void g.getBBox; requestAnimationFrame(() => g.classList.add("sall")); setTimeout(() => g.classList.remove("sall"), 450);
+      geriBildir("kotu", "✗ Bu <b>" + ORGANELLER[id].ad + "</b>. " + ORGANELLER[id].gorev);
+      if (deneme >= 2) { const hg = document.querySelector('.org[data-id="' + hedef + '"]'); if (hg) hg.classList.add("ipuc"); }
+    }
+  }
+}
+function kesifYaz() {
+  const k = $("#kesifSay"); if (!k) return; const n = kesfedilen.size, toplam = Object.keys(ORGANELLER).length;
+  k.textContent = "🔍 Keşfedilen: " + n + "/" + toplam; ilerle(Math.min(1, n / 8));
+  if (n >= 8) geriBildir("iyi", "Harika kaşif! " + n + " yapıyı keşfettin." + (n < toplam ? " İstersen keşfetmeye devam et." : ""), { yazi: "Sonraki Aşama ▶", f: asamaBitti });
+}
+
+// ---------- 2. Aşama ----------
+function bulAdim() {
+  const id = liste[adim], o = ORGANELLER[id];
+  const gerekli = o.yer === "bitki" ? "bitki" : (o.yer === "hayvan" || o.yer === "hayvanb") ? "hayvan" : (Math.random() < .5 ? "hayvan" : "bitki");
+  if (!$("#mikroskop") || tip !== gerekli) { tip = gerekli; if ($("#mikroskop")) mikroskopYenile(); else mikroskopKur(false); }
+  document.querySelectorAll(".org.ipuc").forEach(x => x.classList.remove("ipuc"));
+  gorevYaz("Ben kimim? " + (adim + 1) + "/" + liste.length + " · " + (tip === "bitki" ? "🌿 Bitki hücresi" : "🐾 Hayvan hücresi"), BUL[id]);
+  geriBos("Hücrede bu organeli bul ve dokun!");
+}
+
+// ---------- 3. Aşama ----------
+function ayirKur() {
+  const alan = $("#alan");
+  const yer = el("div", "kart-yeri"); yer.id = "kartYeri"; alan.appendChild(yer);
+  const k = el("div", "kutular");
+  [["bitki", "🌿 Bitki hücresi"], ["ortak", "🤝 İkisinde de"], ["hayvan", "🐾 Hayvan hücresi"]].forEach(([t, y]) => { const b = el("button", "kutu " + t); b.type = "button"; b.dataset.t = t; b.appendChild(el("span", "baslik", y)); b.appendChild(el("div", "icerik")); b.addEventListener("click", () => ayirSec(b)); k.appendChild(b); });
+  alan.appendChild(k);
+}
+function ayirAdim() {
+  const [ad] = liste[adim], yer = $("#kartYeri"); yer.innerHTML = "";
+  const kart = el("div", "orgkart"); const id = Object.keys(ORGANELLER).find(k => ORGANELLER[k].ad === ad || ad.toLowerCase().includes(ORGANELLER[k].ad.toLowerCase()));
+  if (id) kart.appendChild(ikon(id)); else kart.appendChild(el("div", "", ad.includes("Köşeli") ? "⬛" : "⚪")).style.fontSize = "44px";
+  kart.appendChild(el("b", "", ad)); yer.appendChild(kart);
+  gorevYaz("Kart " + (adim + 1) + "/" + liste.length, "Bu yapı ya da özellik hangi hücrede bulunur?");
+  geriBos("Doğru kutuya dokun");
+}
+function ayirSec(b) {
+  if (durum !== "oyun" || kilit || asama !== 2) return;
+  const [ad, dogru] = liste[adim];
+  if (b.dataset.t === dogru) {
+    kilit = true; SES.dogru(); puan += deneme ? 5 : 10; puanYaz(); b.classList.add("iyi"); setTimeout(() => b.classList.remove("iyi"), 600);
+    b.querySelector(".icerik").appendChild(el("span", "", ad));
+    geriBildir("iyi", "✓ <b>" + ad + "</b> → " + YER[dogru][0] + (dogru === "ortak" ? " (bitki ve hayvan hücresi)" : " hücresi"));
+    adim++; setTimeout(adimGoster, 1300);
+  } else {
+    yanlisSay(); deneme++; b.classList.remove("kotu"); void b.offsetWidth; b.classList.add("kotu"); setTimeout(() => b.classList.remove("kotu"), 500);
+    const k = $(".orgkart"); k.classList.remove("sall"); void k.offsetWidth; k.classList.add("sall");
+    geriBildir("kotu", "✗ Tekrar düşün! " + (dogru === "bitki" ? "İpucu: Bu, bitkiye özgü bir özellik." : dogru === "hayvan" ? "İpucu: Bu, hayvan hücresine özgü." : "İpucu: Bu, her iki hücrede de ortak."));
+  }
+}
+
+// ---------- 4. Aşama ----------
+function sirAdim() {
+  const set = liste[adim], alan = $("#alan"); alan.innerHTML = ""; siradaki = 0;
+  gorevYaz(set.baslik + " · " + (adim + 1) + "/" + liste.length, "En küçükten en büyüğe doğru kartları sırayla seç.");
+  const m = el("div", "merdiven"); m.id = "merdiven";
+  set.seviyeler.forEach((s, i) => { const b = el("div", "basamak"); b.style.height = (90 + i * 24) + "px"; b.appendChild(el("div", "yer", "")); b.appendChild(el("div", "", (i + 1) + ". " + s[2])); m.appendChild(b); });
+  alan.appendChild(m);
+  const k = el("div", "secim-kartlari");
+  karistir(set.seviyeler.map((s, i) => [s, i])).forEach(([s, i]) => { const b = el("button", "secim"); b.type = "button"; b.dataset.i = i; b.appendChild(el("span", "", s[0])); b.appendChild(document.createTextNode(s[1])); b.addEventListener("click", () => sirSec(b)); k.appendChild(b); });
+  alan.appendChild(k);
+  geriBos("İlk basamak: en küçük yapı birimi hangisi?");
+}
+function sirSec(b) {
+  if (durum !== "oyun" || kilit || asama !== 3) return;
+  const set = liste[adim], i = +b.dataset.i;
+  if (i === siradaki) {
+    SES.tik(); b.disabled = true; const bs = document.querySelectorAll(".basamak")[i]; bs.classList.add("dolu"); bs.querySelector(".yer").textContent = set.seviyeler[i][0];
+    bs.querySelector(".yer").title = set.seviyeler[i][1];
+    siradaki++;
+    if (siradaki === 5) { kilit = true; SES.dogru(); puan += 20; puanYaz(); geriBildir("iyi", "✓ Harika! " + set.seviyeler.map(s => s[1]).join(" → ")); adim++; setTimeout(adimGoster, 2400); }
+    else geriBos("Güzel! " + set.seviyeler[i][1] + " = " + set.seviyeler[i][2] + ". Sıradaki basamak?");
+  } else {
+    yanlisSay(); b.classList.remove("sall"); void b.offsetWidth; b.classList.add("sall");
+    geriBildir("kotu", "✗ Sıra bu değil. Şimdi " + (siradaki + 1) + ". basamak (" + set.seviyeler[siradaki][2].toLocaleLowerCase("tr-TR") + ") geliyor.");
+  }
+}
+
+// ---------- Aşama sonu ve sonuç ----------
+function asamaBitti() {
+  durum = "bekle"; SES.bitti(); ilerle(1);
+  const a = ASAMALAR[asama], son = asama === ASAMALAR.length - 1;
+  pencereAc('<div class="ust-yazi">AŞAMA TAMAMLANDI 🎉</div><h3></h3><p></p><ul id="ozet"></ul><button class="btn btn-ana" type="button" id="devam"></button>');
+  $("#pencere h3").textContent = (asama + 1) + ". Aşama: " + a.ad;
+  $("#pencere p").textContent = asama === 0 ? "Keşfettiğin yapı sayısı: " + kesfedilen.size : (asamaHata === 0 ? "Hiç hata yapmadın, mükemmel!" : asamaHata + " hata yaptın.");
+  const ul = $("#ozet");
+  const ekle = h => { const li = el("li"); li.innerHTML = h; ul.appendChild(li); };
+  if (asama === 0) ekle("<b>Hücre:</b> Canlıların yapısını oluşturan ve canlılık özelliği gösteren en küçük yapı birimi. Hücre zarı, sitoplazma ve çekirdek her iki hücrede de ortaktır.");
+  if (asama === 1) liste.forEach(id => ekle("<b>" + ORGANELLER[id].ad + ":</b> " + ORGANELLER[id].gorev));
+  if (asama === 2) { ekle("<b>Yalnız bitki hücresinde:</b> hücre duvarı, kloroplast; koful büyük ve az sayıdadır."); ekle("<b>Hayvan hücresinde:</b> sentrozom bulunur; koful küçük ve çok sayıdadır."); ekle("<b>İkisinde de:</b> hücre zarı, sitoplazma, çekirdek, mitokondri, ribozom…"); }
+  if (asama === 3) { ekle("<b>Hücre → Doku → Organ → Sistem → Organizma</b>"); ekle("Bir binanın tuğlalardan oluşması gibi organizmalar da hücrelerden oluşur."); }
+  $("#devam").textContent = son ? "Sonuçları Gör 🏆" : "Sonraki Aşama ▶";
+  $("#devam").addEventListener("click", () => { pencereKapat(); if (son) bitir(); else asamaBasla(asama + 1); });
+}
+function bitir() {
+  const yildiz = hata <= 2 ? 3 : hata <= 6 ? 2 : 1;
+  const y = $("#yildizlar"); y.innerHTML = ""; for (let i = 0; i < 3; i++) y.appendChild(el("span", i < yildiz ? "" : "bos", "★"));
+  $("#sonBaslik").textContent = yildiz === 3 ? "Harika! Tam bir hücre bilimcisisin! 🏆" : yildiz === 2 ? "Çok iyi, aferin! 👏" : "Güzel başlangıç, tekrar dene! 💪";
+  $("#sonPuan").textContent = puan; $("#sonHata").textContent = hata;
+  const sz = $("#sozluk"); sz.innerHTML = "";
+  Object.keys(ORGANELLER).forEach(id => { const o = ORGANELLER[id], d = el("div"); d.appendChild(ikon(id)); const m = el("div"); m.appendChild(el("b", "", o.ad + " · " + YER[o.yer][0])); m.appendChild(el("small", "", o.gorev)); d.appendChild(m); sz.appendChild(d); });
+  ekranGoster("sonuc"); $("#yeniden").focus();
+}
+function basla() { puan = 0; hata = 0; puanYaz(); ekranGoster("oyun"); asamaBasla(0); }
+
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif") || !$("#katman").hidden) return;
+  const n = parseInt(e.key, 10);
+  if (asama === 2 && n >= 1 && n <= 3) { e.preventDefault(); ayirSec(document.querySelectorAll(".kutu")[n - 1]); }
+});
+$("#sesBtn").addEventListener("click", () => { sesAcik = !sesAcik; $("#sesBtn").textContent = sesAcik ? "🔊" : "🔇"; });
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>

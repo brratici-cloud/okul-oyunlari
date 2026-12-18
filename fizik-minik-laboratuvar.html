@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minik Fizik Laboratuvarı</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; --lab:#eaf6fb; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 760px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: linear-gradient(90deg, #164838, #1f6b52); color: var(--krem); padding: 12px 18px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; } .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .ust-sag { display: flex; gap: 8px; align-items: center; }
+  .rozet { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ses { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); color: var(--krem); border-radius: 999px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+  .govde { padding: 14px 16px 16px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris h2 { color: var(--yesil); font-size: 25px; margin: 6px 0 4px; }
+  .giris p { color: var(--gri); margin: 0 0 12px; }
+  .deney-listesi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 auto 14px; max-width: 640px; }
+  .deney-listesi div { background: var(--lab); border: 2px solid #b9dff0; border-radius: 14px; padding: 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--yesil); }
+  .deney-listesi div span { display: block; font-size: 28px; margin-bottom: 2px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 540px; text-align: left; display: grid; gap: 7px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; }
+  .not { font-size: 12.5px; color: var(--gri); font-style: italic; margin: 0 0 14px !important; }
+  .btn { font: inherit; font-weight: 800; font-size: 16px; border: none; border-radius: 12px; padding: 12px 26px; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); box-shadow: 0 4px 0 #0c2f24; } .btn-ana:hover { background: var(--yesil2); }
+  .btn-ana:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c2f24; }
+  .rozetler { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .rozetler span { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; background: #eef1f0; border: 2px solid #d5dcd9; filter: grayscale(1); opacity: .6; }
+  .rozetler span.aktif { filter: none; opacity: 1; background: #fff7e0; border-color: var(--altin); box-shadow: 0 0 0 3px rgba(214,172,82,.3); }
+  .rozetler span.tamam { filter: none; opacity: 1; background: #e3f3e9; border-color: #2e8b57; }
+  .rozetler .deney-ad { flex: 1; font-weight: 800; color: var(--yesil); font-size: 15px; margin-left: 6px; }
+  .lab { background: linear-gradient(180deg, #eaf6fb, #f7fbfd); border: 2px solid #cbe7f3; border-radius: 16px; overflow: hidden; }
+  .lab svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .kontroller { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; padding: 8px 10px 10px; background: #fff; border-top: 2px solid #e3f1f7; }
+  .grup { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .grup > b { font-size: 12.5px; color: var(--gri); margin-right: 2px; }
+  .sec { font: inherit; font-size: 13.5px; font-weight: 700; border-radius: 999px; padding: 7px 12px; cursor: pointer; background: #f1f7f9; color: var(--yesil); border: 2px solid #cfe3ea; }
+  .sec.aktif { background: #164838; color: #fff; border-color: #164838; }
+  .sec.eylem { background: #e8811a; color: #fff; border-color: #c76a0e; }
+  .sec:disabled { opacity: .45; cursor: default; }
+  input[type=range] { width: 180px; accent-color: #164838; }
+  .olcum { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px 10px 0; }
+  .olcum div { background: #fff; border: 2px solid #cbe7f3; border-radius: 10px; padding: 4px 10px; font-size: 13px; color: var(--gri); font-weight: 600; }
+  .olcum b { color: var(--yesil); font-size: 15px; }
+  .formul { background: #fffaf0; border: 2px dashed var(--altin); border-radius: 10px; padding: 4px 12px; font-weight: 800; color: #7a5a14; font-size: 14px; }
+  .gorev-panel { margin-top: 10px; background: linear-gradient(180deg, #fffaf0, #faf4e4); border: 2px solid var(--altin); border-radius: 14px; padding: 10px 14px; }
+  .gorev-panel .bas { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; font-weight: 800; color: #a8802f; letter-spacing: .4px; }
+  .gorev-panel .metin { font-size: 16px; font-weight: 700; color: var(--yesil); margin-top: 4px; line-height: 1.4; }
+  .secenekler { display: grid; gap: 6px; margin-top: 8px; grid-template-columns: 1fr 1fr; }
+  .secenekler button { font: inherit; text-align: left; font-size: 14.5px; font-weight: 600; padding: 9px 12px; border-radius: 10px; border: 2px solid #e6d6a8; background: #fff; cursor: pointer; color: var(--metin); }
+  .secenekler button:hover:not(:disabled) { border-color: var(--altin); }
+  .secenekler button.dogru { border-color: #2e8b57; background: #e3f3e9; }
+  .secenekler button.yanlis { border-color: var(--kirmizi); background: #fbe9e6; }
+  .secenekler button:disabled { cursor: default; }
+  .tahmin { display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .geri { min-height: 46px; margin-top: 8px; border-radius: 12px; padding: 8px 14px; font-weight: 600; font-size: 14.5px; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; flex-wrap: wrap; }
+  .geri.bos { background: transparent; color: var(--gri); font-size: 13.5px; }
+  .geri.iyi { background: #e3f3e9; color: #1f5e3b; border: 2px solid #2e8b57; }
+  .geri.kotu { background: #fbe9e6; color: #8a2f21; border: 2px solid var(--kirmizi); }
+  .geri .btn { padding: 8px 18px; font-size: 14.5px; }
+  .katman { position: absolute; inset: -6px; background: rgba(22,72,56,.84); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 5; border-radius: 14px; }
+  .pencere { background: #fff; border-radius: 16px; padding: 16px 18px; width: 100%; max-width: 500px; max-height: 100%; overflow: auto; text-align: center; border: 3px solid var(--altin); }
+  .pencere .ust-yazi { font-size: 12px; font-weight: 800; color: #a8802f; letter-spacing: .6px; }
+  .pencere h3 { margin: 4px 0 8px; color: var(--yesil); font-size: 21px; }
+  .pencere p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; }
+  .pencere ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 5px; text-align: left; }
+  .pencere li { background: var(--krem); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; line-height: 1.35; }
+  .sarici { position: relative; }
+  .ipucu { text-align: center; font-size: 12.5px; color: var(--gri); margin-top: 8px; }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 24px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); } .istat span { font-size: 12.5px; color: var(--gri); }
+  .defter { max-width: 620px; margin: 0 auto 16px; text-align: left; display: grid; gap: 6px; }
+  .defter div { background: #f7fbfd; border-left: 4px solid #2f8fd0; border-radius: 8px; padding: 7px 12px; font-size: 13.8px; line-height: 1.4; }
+  .defter b { color: var(--yesil); }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) {
+    body { padding: 4px; } .govde { padding: 10px; } .ust h1 { font-size: 16.5px; }
+    .deney-listesi { grid-template-columns: repeat(3, 1fr); }
+    .sec { font-size: 12.5px; padding: 6px 9px; }
+    input[type=range] { width: 140px; }
+    .gorev-panel .metin { font-size: 15px; }
+    .secenekler { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik">Minik Fizik Laboratuvarı</h1><div class="konu" id="konu"></div></div>
+    <div class="ust-sag"><div class="rozet" id="rozet">⭐ 0</div><button class="ses" id="sesBtn" type="button" aria-label="Sesi aç/kapat">🔊</button></div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <svg viewBox="0 0 200 110" width="210" height="116" aria-hidden="true">
+        <rect x="4" y="4" width="192" height="102" rx="16" fill="#eaf6fb" stroke="#d6ac52" stroke-width="4"/>
+        <rect x="4" y="86" width="192" height="20" fill="#c9a46a"/>
+        <g transform="translate(30 46)"><rect width="44" height="22" rx="4" fill="#e0703c"/><circle cx="15" cy="10" r="2.5" fill="#222"/><circle cx="29" cy="10" r="2.5" fill="#222"/><path d="M16 15 q6 5 12 0" stroke="#222" stroke-width="2" fill="none"/></g>
+        <rect x="24" y="68" width="56" height="18" fill="#f2d49b"/>
+        <g transform="translate(96 22)"><rect width="34" height="64" rx="6" fill="#d9f1ff" stroke="#7aa9c4" stroke-width="2"/><rect x="2" y="18" width="30" height="44" rx="4" fill="#4fa3ec"/><path d="M32 36 q14 4 18 24" stroke="#4fa3ec" stroke-width="4" fill="none"/></g>
+        <g transform="translate(150 30)"><circle cx="14" cy="14" r="13" fill="#ffd45c" stroke="#e0a800" stroke-width="2"/><circle cx="10" cy="11" r="2" fill="#222"/><circle cx="18" cy="11" r="2" fill="#222"/><path d="M9 17 q5 4 10 0" stroke="#222" stroke-width="2" fill="none"/><path d="M14 27 v20 M6 47 h16" stroke="#7a5a14" stroke-width="3"/></g>
+      </svg>
+      <h2>Minik Fizik Laboratuvarı</h2>
+      <p id="girisYazi"></p>
+      <div class="deney-listesi" id="deneyListe"></div>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not"></p>
+      <button class="btn btn-ana" id="basla" type="button">Laboratuvara Gir 🔬</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="rozetler" id="rozetler"></div>
+      <div class="sarici">
+        <div class="lab"><div id="sahne"></div><div class="olcum" id="olcum"></div><div class="kontroller" id="kontroller"></div></div>
+        <div class="gorev-panel"><div class="bas"><span id="gorevBas">GÖREV</span><span id="gorevSay"></span></div><div class="metin" id="gorevMetin"></div><div id="gorevEk"></div></div>
+        <div class="geri bos" id="geri"></div>
+        <div class="katman" id="katman" hidden><div class="pencere" id="pencere"></div></div>
+      </div>
+      <div class="ipucu">Düğmelerle deneyi değiştir, sonucu gözle · Görevleri tamamlayınca sonraki deneye geçersin</div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2 id="sonBaslik">Tebrikler!</h2>
+      <div class="istat">
+        <div><b id="sonPuan">0</b><span>Puan</span></div>
+        <div><b id="sonGorev">0</b><span>Tamamlanan görev</span></div>
+        <div><b id="sonHata">0</b><span>Hata</span></div>
+      </div>
+      <p style="color:var(--gri);margin:0 0 8px;font-weight:700">📓 Laboratuvar defterin</p>
+      <div class="defter" id="defter"></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  Kaynak: MEB 9. Sınıf Fizik Ders Kitabı — 2. Ünite: Kuvvet ve Hareket
+//  (vektörler, bileşke kuvvet), 3. Ünite: Akışkanlar (basınç, sıvılarda basınç,
+//  açık hava basıncı, kaldırma kuvveti). Sayılar deneyi kolaylaştırmak için yuvarlatılmıştır.
+// =====================================================================
+const AYARLAR = {
+  baslik: "Minik Fizik Laboratuvarı",
+  konu: "Lise 9. Sınıf • Fizik • Kuvvet ve Basınç",
+  not: "Deneyler, 9. sınıf Fizik ders kitabının Kuvvet ve Hareket ile Akışkanlar ünitelerine göre hazırlanmıştır. Hesaplarda g = 10 N/kg alınmış, değerler yuvarlatılmıştır."
+};
+const g = 10;
+const DEFTER = [
+  "<b>Katı basıncı:</b> P = F / A. Aynı kuvvet daha küçük yüzeye uygulanırsa basınç artar. Kar ayakkabısı yüzeyi büyüttüğü için basıncı azaltır.",
+  "<b>Sıvı basıncı:</b> P = h · d · g. Derinlik (h) ve sıvının yoğunluğu (d) arttıkça basınç artar. En alttaki delikten su daha hızlı fışkırır.",
+  "<b>Kaldırma kuvveti:</b> Cismin yoğunluğu sıvınınkinden küçükse cisim yüzer, eşitse askıda kalır, büyükse batar.",
+  "<b>Bileşke kuvvet:</b> Aynı yönlü kuvvetler toplanır, zıt yönlü kuvvetler çıkarılır. Bileşke sıfırsa kuvvetler dengelenmiştir.",
+  "<b>Açık hava basıncı:</b> Torricelli deniz seviyesinde 76 cmHg ölçtü (1 atm). Yükseldikçe üstteki hava azalır, açık hava basıncı düşer."
+];
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+let deney = 0, gorevNo = 0, puan = 0, hata = 0, tamamlanan = 0, kilit = false, D = {}, svg = null;
+function el(etiket, sinif, metin) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; }
+function S(etiket, oz, ic) { const e = document.createElementNS(NS, etiket); for (const k in oz) e.setAttribute(k, oz[k]); if (ic) e.innerHTML = ic; return e; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+const tr = (x, d = 0) => x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- Ses ----------
+let sesBaglam = null, sesAcik = true;
+function bip(f, sure = .1, tip = "triangle", seviye = .06, kayma = 0, gecikme = 0) {
+  if (!sesAcik) return;
+  try { sesBaglam = sesBaglam || new (window.AudioContext || window.webkitAudioContext)(); const t0 = sesBaglam.currentTime + gecikme, o = sesBaglam.createOscillator(), gg = sesBaglam.createGain(); o.type = tip; o.frequency.setValueAtTime(f, t0); if (kayma) o.frequency.linearRampToValueAtTime(Math.max(40, f + kayma), t0 + sure); gg.gain.setValueAtTime(seviye, t0); gg.gain.exponentialRampToValueAtTime(.0008, t0 + sure); o.connect(gg); gg.connect(sesBaglam.destination); o.start(t0); o.stop(t0 + sure + .02); } catch (e) {}
+}
+const SES = { dogru: () => [659, 784, 1046].forEach((f, i) => bip(f, .12, "triangle", .07, 0, i * .07)), yanlis: () => bip(220, .3, "sawtooth", .05, -100), tik: () => bip(700, .05), plop: () => bip(300, .15, "sine", .08, -150), vin: () => bip(200, .5, "sawtooth", .03, 300), bitti: () => [523, 659, 784, 1046, 1318].forEach((f, i) => bip(f, .15, "triangle", .07, 0, i * .09)) };
+
+// ---------- Ortak yardımcılar ----------
+function puanYaz() { $("#rozet").textContent = "⭐ " + puan; }
+function geriBos(t) { const gg = $("#geri"); gg.className = "geri bos"; gg.textContent = t || ""; }
+function geriBildir(tur, html, dugme) { const gg = $("#geri"); gg.className = "geri " + tur; gg.innerHTML = "<span>" + html + "</span>"; if (dugme) { const b = el("button", "btn btn-ana", dugme.yazi); b.type = "button"; b.addEventListener("click", dugme.f); gg.appendChild(b); } }
+function pencereAc(html) { $("#pencere").innerHTML = html; $("#katman").hidden = false; const b = $("#pencere button"); if (b) b.focus({ preventScroll: true }); }
+function pencereKapat() { $("#katman").hidden = true; }
+function secGrubu(baslik, secenekler, aktif, f) {
+  const gr = el("div", "grup"); if (baslik) gr.appendChild(el("b", "", baslik));
+  secenekler.forEach(([deger, yazi]) => { const b = el("button", "sec" + (deger === aktif ? " aktif" : ""), yazi); b.type = "button"; b.addEventListener("click", () => { gr.querySelectorAll(".sec").forEach(x => x.classList.remove("aktif")); b.classList.add("aktif"); SES.tik(); f(deger); }); gr.appendChild(b); });
+  return gr;
+}
+function olcumYaz(parcalar) { const o = $("#olcum"); o.innerHTML = ""; parcalar.forEach(p => { const d = el("div", p.formul ? "formul" : ""); d.innerHTML = p.html; o.appendChild(d); }); }
+
+// ---------- Deney tanımları ----------
+const DENEYLER = [
+  // 1. TUĞLA VE KUM
+  { ad: "Tuğla ve Kum", simge: "🧱", konu: "Katı basıncı",
+    giris: "Ders kitabındaki tuğla–kum etkinliğini burada yapıyoruz. Tuğla sayısını ve tuğlanın kuma değen yüzünü değiştir, tuğlanın kuma ne kadar battığını gözle.",
+    kur() {
+      D = { n: 1, yuz: "genis" };
+      svg = S("svg", { viewBox: "0 0 600 300" });
+      svg.innerHTML = '<rect width="600" height="300" fill="#eaf6fb"/><rect y="250" width="600" height="50" fill="#c9a46a"/><rect y="246" width="600" height="6" fill="#b08a52"/>' +
+        '<rect x="110" y="170" width="380" height="80" rx="6" fill="#8b6a3e"/><rect x="118" y="176" width="364" height="70" fill="#f2d49b"/>' +
+        Array.from({ length: 40 }, (_, i) => '<circle cx="' + (125 + (i * 37) % 350) + '" cy="' + (190 + (i * 13) % 52) + '" r="1.6" fill="#d9b277"/>').join("") +
+        '<g id="cukur"></g><g id="tuglalar"></g>';
+      $("#sahne").appendChild(svg);
+      const k = $("#kontroller");
+      k.appendChild(secGrubu("Tuğla:", [[1, "1"], [2, "2"], [3, "3"]], 1, v => { D.n = v; this.ciz(); }));
+      k.appendChild(secGrubu("Kuma değen yüz:", [["genis", "Geniş yüz"], ["yan", "Yan yüz"], ["dik", "Dar yüz"]], "genis", v => { D.yuz = v; this.ciz(); }));
+      this.ciz();
+    },
+    YUZ: { genis: { w: 20, h: 5, A: 200 }, yan: { w: 20, h: 10, A: 100 }, dik: { w: 10, h: 20, A: 50 } },
+    hesap() { const y = this.YUZ[D.yuz]; const F = D.n * 20; return { F, A: y.A, P: F / (y.A / 10000) }; },
+    ciz() {
+      const y = this.YUZ[D.yuz], s = 7, w = y.w * s, h = y.h * s, { F, A, P } = this.hesap();
+      const bat = Math.min(56, P / 12000 * 56), x0 = 300 - w / 2, zemin = 176;
+      const tg = svg.querySelector("#tuglalar"); tg.innerHTML = "";
+      const ck = svg.querySelector("#cukur"); ck.innerHTML = '<path d="M' + (x0 - 14) + ' ' + zemin + ' q7 -8 14 0 h' + w + ' q7 -8 14 0" fill="#e8c787"/><rect x="' + x0 + '" y="' + zemin + '" width="' + w + '" height="' + bat + '" fill="#d9b277"/>';
+      for (let i = 0; i < D.n; i++) {
+        const yy = zemin + bat - h * (i + 1);
+        tg.appendChild(S("rect", { x: x0, y: yy, width: w, height: h, rx: 4, fill: i % 2 ? "#d65f33" : "#e0703c", stroke: "#a8461f", "stroke-width": 2 }));
+        if (D.yuz !== "dik") tg.appendChild(S("path", { d: "M" + (x0 + w / 2) + " " + yy + " v" + h, stroke: "#a8461f", "stroke-width": 1.5, opacity: .5 }));
+      }
+      // en üstteki tuğlaya yüz
+      const ty = zemin + bat - h * D.n, cx = 300, cy = ty + Math.min(h / 2, 18), endise = P >= 6000;
+      tg.appendChild(S("circle", { cx: cx - 10, cy, r: 3.2, fill: "#2a1a10" })); tg.appendChild(S("circle", { cx: cx + 10, cy, r: 3.2, fill: "#2a1a10" }));
+      tg.appendChild(S("path", { d: endise ? "M" + (cx - 8) + " " + (cy + 10) + " q8 -6 16 0" : "M" + (cx - 8) + " " + (cy + 7) + " q8 7 16 0", stroke: "#2a1a10", "stroke-width": 2.5, fill: "none", "stroke-linecap": "round" }));
+      if (endise) tg.appendChild(S("path", { d: "M" + (cx + 24) + " " + (cy - 6) + " q4 6 0 9 q-4 -3 0 -9z", fill: "#7cc7f2" }));
+      // ağırlık okları
+      for (let i = 0; i < D.n; i++) tg.appendChild(S("path", { d: "M" + (x0 + w + 18 + i * 14) + " " + (ty - 10) + " v34 l-5 -8 m5 8 l5 -8", stroke: "#2f6fb0", "stroke-width": 3, fill: "none" }));
+      olcumYaz([{ html: "Kuvvet (ağırlık): <b>" + F + " N</b>" }, { html: "Yüzey alanı: <b>" + A + " cm²</b>" }, { html: "Basınç: <b>" + tr(P) + " Pa</b>" }, { formul: 1, html: "P = F / A" }]);
+      gorevKontrol();
+    },
+    gorevler: [
+      { tip: "durum", metin: "Tek bir tuğlayı kuma EN ÇOK batacak şekilde yerleştir.", kosul: () => D.n === 1 && D.yuz === "dik", aciklama: "Kuvvet aynı (20 N) kaldı ama yüzey alanı en küçük (50 cm²) olduğu için basınç en büyük oldu: 4000 Pa." },
+      { tip: "durum", metin: "Kuma 2000 Pa basınç uygulayan bir düzenek kur. (İki farklı yolu var!)", kosul: () => Math.round(DENEYLER[0].hesap().P) === 2000, aciklama: "2000 Pa için ya 2 tuğlayı geniş yüzüyle (40 N / 200 cm²) ya da 1 tuğlayı yan yüzüyle (20 N / 100 cm²) koyabilirsin." },
+      { tip: "soru", metin: "Kar yağışının yoğun olduğu yerlerde neden yüzeyi geniş kar ayakkabıları kullanılır?", secenekler: ["Yüzey alanı arttığı için kara uygulanan basınç azalır, ayak kara daha az batar.", "Ayakkabı ağırlaştığı için basınç artar.", "Yüzey alanı arttıkça kuvvet de artar.", "Kar ayakkabısı karı eritir."], dogru: 0, aciklama: "Basınç, yüzey alanıyla ters orantılıdır: P = F / A. Alan büyüdükçe basınç küçülür." }
+    ] },
+
+  // 2. SIVI BASINCI
+  { ad: "Delikli Su Tankı", simge: "💧", konu: "Sıvı basıncı",
+    giris: "Tankın yanındaki deliklerin tıpasını aç, suyun nasıl fışkırdığını gözle. Basınç ölçeri farklı derinliklere indir, sıvıyı değiştir.",
+    SIVI: { su: { ad: "Su", d: 1000, renk: "#4fa3ec" }, tuzlu: { ad: "Tuzlu su", d: 1200, renk: "#3b8fbf" }, yag: { ad: "Zeytinyağı", d: 900, renk: "#d9c24a" } },
+    kur() {
+      D = { sivi: "su", derin: 20, delik: [false, false, false] };
+      svg = S("svg", { viewBox: "0 0 600 330" });
+      svg.innerHTML = '<rect width="600" height="330" fill="#eaf6fb"/><rect y="300" width="600" height="30" fill="#c9a46a"/>' +
+        '<path d="M150 20 h40 v14 h-30 v8" stroke="#8a9aa6" stroke-width="8" fill="none"/><rect id="musluk" x="156" y="40" width="8" height="18" fill="#4fa3ec"/>' +
+        '<rect x="120" y="40" width="200" height="260" rx="8" fill="#d9f1ff" stroke="#7aa9c4" stroke-width="4"/><rect id="sivi" x="124" y="60" width="192" height="236" rx="4" fill="#4fa3ec"/>' +
+        '<g fill="#fff" opacity=".85"><circle cx="230" cy="140" r="6"/><path d="M236 140 l10 -6 v12z"/><circle cx="228" cy="138" r="1.4" fill="#222"/></g>' +
+        '<g id="olcek"></g><g id="jetler"></g><g id="tipalar"></g><g id="olcer"></g>';
+      $("#sahne").appendChild(svg);
+      const ol = svg.querySelector("#olcek");
+      for (let cm = 0; cm <= 60; cm += 10) { const y = 60 + cm * (236 / 60); ol.appendChild(S("path", { d: "M124 " + y + " h10", stroke: "#fff", "stroke-width": 2 })); ol.appendChild(S("text", { x: 108, y: y + 4, "font-size": 11, fill: "#4a6a7a", "text-anchor": "end", "font-weight": 700 })).textContent = cm + " cm"; }
+      [15, 35, 55].forEach((cm, i) => {
+        const y = 60 + cm * (236 / 60), t = S("g", { style: "cursor:pointer" });
+        t.appendChild(S("rect", { x: 316, y: y - 9, width: 22, height: 18, rx: 5, fill: "#e8811a", stroke: "#a85a0e", "stroke-width": 2, class: "tipa" }));
+        t.appendChild(S("rect", { x: 310, y: y - 20, width: 40, height: 40, fill: "#000", "fill-opacity": 0 }));
+        t.addEventListener("pointerdown", e => { e.preventDefault(); D.delik[i] = !D.delik[i]; SES.plop(); this.ciz(); });
+        svg.querySelector("#tipalar").appendChild(t);
+      });
+      const k = $("#kontroller");
+      k.appendChild(secGrubu("Sıvı:", [["su", "Su"], ["tuzlu", "Tuzlu su"], ["yag", "Zeytinyağı"]], "su", v => { D.sivi = v; this.ciz(); }));
+      const gr = el("div", "grup"); gr.appendChild(el("b", "", "Ölçer derinliği:")); const r = el("input"); r.type = "range"; r.min = 0; r.max = 60; r.step = 5; r.value = D.derin; r.setAttribute("aria-label", "Ölçer derinliği");
+      r.addEventListener("input", () => { D.derin = +r.value; this.ciz(); }); gr.appendChild(r); k.appendChild(gr);
+      const ac = el("button", "sec eylem", "Tüm tıpaları aç / kapat"); ac.type = "button"; ac.addEventListener("click", () => { const hep = D.delik.every(x => x); D.delik = D.delik.map(() => !hep); SES.plop(); this.ciz(); }); k.appendChild(ac);
+      this.ciz();
+    },
+    ciz() {
+      const s = this.SIVI[D.sivi]; svg.querySelector("#sivi").setAttribute("fill", s.renk); svg.querySelector("#musluk").setAttribute("fill", s.renk);
+      const jet = svg.querySelector("#jetler"); jet.innerHTML = "";
+      [15, 35, 55].forEach((cm, i) => {
+        const y = 60 + cm * (236 / 60), tipa = svg.querySelectorAll(".tipa")[i];
+        tipa.setAttribute("x", D.delik[i] ? 330 : 316); tipa.setAttribute("opacity", D.delik[i] ? .6 : 1);
+        if (D.delik[i]) {
+          const menzil = 30 + 28 * Math.sqrt(cm), x1 = 320, x2 = Math.min(590, x1 + menzil), yz = 300;
+          jet.appendChild(S("path", { d: "M" + x1 + " " + y + " Q" + (x1 + menzil * .55) + " " + (y - 4) + " " + x2 + " " + yz, stroke: s.renk, "stroke-width": 6, fill: "none", "stroke-linecap": "round" }));
+          jet.appendChild(S("ellipse", { cx: x2, cy: yz, rx: 10, ry: 3, fill: s.renk, opacity: .7 }));
+        }
+      });
+      const P = (D.derin / 100) * s.d * g, yy = 60 + D.derin * (236 / 60), o = svg.querySelector("#olcer");
+      o.innerHTML = '<path d="M440 40 v' + (yy - 40) + '" stroke="#555" stroke-width="3"/><path d="M440 ' + yy + ' h-120" stroke="#555" stroke-width="3" stroke-dasharray="5 4"/><circle cx="440" cy="' + yy + '" r="7" fill="#e8811a"/>' +
+        '<g transform="translate(470 ' + Math.max(40, Math.min(250, yy - 30)) + ')"><rect width="112" height="60" rx="10" fill="#fff" stroke="#164838" stroke-width="3"/><text x="56" y="22" text-anchor="middle" font-size="12" fill="#6b7a74" font-weight="700">BASINÇ ÖLÇER</text><text x="56" y="47" text-anchor="middle" font-size="19" fill="#164838" font-weight="800">' + tr(P) + ' Pa</text></g>';
+      olcumYaz([{ html: "Derinlik: <b>" + D.derin + " cm</b>" }, { html: "Yoğunluk: <b>" + tr(s.d) + " kg/m³</b>" }, { html: "Sıvı basıncı: <b>" + tr(P) + " Pa</b>" }, { formul: 1, html: "P = h · d · g" }]);
+      gorevKontrol();
+    },
+    gorevler: [
+      { tip: "durum", metin: "Üç tıpayı da aç. Su en uzağa hangi delikten fışkırıyor?", kosul: () => D.delik.every(x => x), aciklama: "En alttaki delikten su en uzağa fışkırır çünkü derinlik arttıkça sıvı basıncı artar." },
+      { tip: "durum", metin: "Basınç ölçeri suda 40 cm derinliğe indir. Ölçer kaç paskal gösteriyor?", kosul: () => D.sivi === "su" && D.derin === 40, aciklama: "P = h · d · g = 0,4 m × 1000 kg/m³ × 10 N/kg = 4000 Pa." },
+      { tip: "soru", metin: "Ölçer 40 cm derinlikteyken sıvıyı değiştirip dene: Aynı derinlikte basınç en çok hangi sıvıda olur?", secenekler: ["Tuzlu su", "Su", "Zeytinyağı", "Hepsinde aynıdır"], dogru: 0, aciklama: "Aynı derinlikte yoğunluğu en büyük olan sıvının basıncı en büyüktür. Tuzlu su: 0,4 × 1200 × 10 = 4800 Pa." }
+    ] },
+
+  // 3. YÜZER Mİ BATAR MI
+  { ad: "Yüzer mi, Batar mı?", simge: "🛟", konu: "Kaldırma kuvveti",
+    giris: "Önce tahminini seç, sonra cismi sıvıya bırak! Cismin yoğunluğunu sıvının yoğunluğuyla karşılaştır.",
+    CISIM: {
+      tahta: { ad: "Tahta blok", d: .6, cizim: '<rect x="-26" y="-18" width="52" height="36" rx="4" fill="#c98a4b" stroke="#8a5a2b" stroke-width="2"/><path d="M-20 -8 q14 -6 40 0 M-22 6 q18 6 44 0" stroke="#8a5a2b" stroke-width="2" fill="none"/>' },
+      elma: { ad: "Elma", d: .8, cizim: '<circle cx="-7" cy="2" r="17" fill="#e53935"/><circle cx="7" cy="2" r="17" fill="#e53935"/><path d="M0 -14 q2 -8 6 -10" stroke="#6d4c41" stroke-width="3" fill="none"/><path d="M4 -18 q10 -6 14 2 q-8 4 -14 -2z" fill="#66bb6a"/><circle cx="-9" cy="-4" r="4" fill="#fff" opacity=".5"/>' },
+      buz: { ad: "Buz küpü", d: .92, cizim: '<rect x="-20" y="-20" width="40" height="40" rx="8" fill="#d6f3ff" stroke="#8fd7ef" stroke-width="3"/><path d="M-10 -10 l8 0 M-10 -10 l0 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' },
+      yumurta: { ad: "Yumurta", d: 1.03, cizim: '<ellipse rx="17" ry="22" fill="#fff3e0" stroke="#d7b98e" stroke-width="2"/><ellipse cx="-6" cy="-8" rx="4" ry="6" fill="#fff"/>' },
+      top: { ad: "Plastik top", d: .1, cizim: '<circle r="20" fill="#ffd45c" stroke="#e0a800" stroke-width="2"/><path d="M-20 0 q20 -14 40 0" stroke="#e8811a" stroke-width="5" fill="none"/><path d="M-18 8 q18 12 36 0" stroke="#2f8fd0" stroke-width="5" fill="none"/>' },
+      tas: { ad: "Taş", d: 2.6, cizim: '<path d="M-24 6 q-2 -18 14 -22 q16 -4 26 8 q8 12 -4 20 q-18 8 -36 -6z" fill="#90a4ae" stroke="#607d8b" stroke-width="2"/><circle cx="-6" cy="-4" r="3" fill="#b0bec5"/>' },
+      demir: { ad: "Demir bilye", d: 7.9, cizim: '<circle r="17" fill="#546e7a" stroke="#37474f" stroke-width="2"/><circle cx="-6" cy="-6" r="5" fill="#cfd8dc" opacity=".8"/>' }
+    },
+    SIVI: { su: { ad: "Su", d: 1.0, renk: "#7cc7f2" }, az: { ad: "Az tuzlu su", d: 1.03, renk: "#69b3dc" }, cok: { ad: "Çok tuzlu su", d: 1.1, renk: "#4f9cc7" } },
+    kur() {
+      D = { cisim: "tahta", sivi: "su", tahmin: null, dusuyor: false };
+      svg = S("svg", { viewBox: "0 0 600 320" });
+      svg.innerHTML = '<rect width="600" height="320" fill="#eaf6fb"/><rect y="300" width="600" height="20" fill="#c9a46a"/>' +
+        '<rect x="150" y="80" width="300" height="220" rx="10" fill="#e9f7ff" stroke="#7aa9c4" stroke-width="4"/><rect id="sivi" x="154" y="110" width="292" height="186" rx="6" fill="#7cc7f2" opacity=".85"/>' +
+        '<path d="M154 110 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>' +
+        '<g opacity=".6"><path d="M180 290 q6 -20 0 -40 M196 290 q-6 -24 2 -46" stroke="#2e8b57" stroke-width="4" fill="none"/><circle cx="420" cy="286" r="6" fill="#bcaaa4"/><circle cx="432" cy="290" r="4" fill="#bcaaa4"/></g>' +
+        '<text id="siviYazi" x="300" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#1f5e7a"></text>' +
+        '<g id="cisimG" transform="translate(300 40)"></g>';
+      $("#sahne").appendChild(svg);
+      const k = $("#kontroller");
+      k.appendChild(secGrubu("Cisim:", Object.entries(this.CISIM).map(([id, c]) => [id, c.ad]), "tahta", v => { D.cisim = v; this.sifirla(); }));
+      k.appendChild(secGrubu("Sıvı:", Object.entries(this.SIVI).map(([id, c]) => [id, c.ad + " (" + tr(c.d, 2) + ")"]), "su", v => { D.sivi = v; this.sifirla(); }));
+      this.sifirla();
+    },
+    sifirla() {
+      D.tahmin = null; D.dusuyor = false;
+      const s = this.SIVI[D.sivi], c = this.CISIM[D.cisim];
+      svg.querySelector("#sivi").setAttribute("fill", s.renk);
+      svg.querySelector("#siviYazi").textContent = s.ad + " · d = " + tr(s.d, 2) + " g/cm³";
+      const cg = svg.querySelector("#cisimG"); cg.innerHTML = c.cizim; cg.setAttribute("transform", "translate(300 40)");
+      olcumYaz([{ html: c.ad + " yoğunluğu: <b>" + tr(c.d, 2) + " g/cm³</b>" }, { html: s.ad + " yoğunluğu: <b>" + tr(s.d, 2) + " g/cm³</b>" }, { formul: 1, html: "Yüzme koşulu: d(cisim) < d(sıvı)" }]);
+      this.tahminPaneli();
+    },
+    sonucBul() { const c = this.CISIM[D.cisim].d, s = this.SIVI[D.sivi].d; return Math.abs(c - s) < .005 ? "askida" : c < s ? "yuzer" : "batar"; },
+    tahminPaneli() {
+      const ek = $("#gorevEk"); let p = ek.querySelector(".tahmin");
+      if (DENEYLER[deney] !== this || (gorevler()[gorevNo] || {}).tip !== "dusur") { if (p) p.remove(); return; }
+      if (!p) { p = el("div", "tahmin"); ek.appendChild(p); }
+      p.innerHTML = "";
+      [["yuzer", "🛟 Yüzer"], ["askida", "〰️ Askıda kalır"], ["batar", "⚓ Batar"]].forEach(([v, y]) => { const b = el("button", "sec" + (D.tahmin === v ? " aktif" : ""), y); b.type = "button"; b.disabled = D.dusuyor; b.addEventListener("click", () => { D.tahmin = v; SES.tik(); this.tahminPaneli(); }); p.appendChild(b); });
+      const br = el("button", "sec eylem", "Bırak! ⬇"); br.type = "button"; br.disabled = !D.tahmin || D.dusuyor; br.addEventListener("click", () => this.birak()); p.appendChild(br);
+    },
+    birak() {
+      if (D.dusuyor) return; D.dusuyor = true; this.tahminPaneli(); SES.plop();
+      const c = this.CISIM[D.cisim], s = this.SIVI[D.sivi], sonuc = this.sonucBul(), boy = 40;
+      const hedefY = sonuc === "batar" ? 296 - boy / 2 : sonuc === "askida" ? 205 : 110 + boy * (c.d / s.d) - boy / 2;
+      const cg = svg.querySelector("#cisimG"), t0 = performance.now(), sure = sonuc === "batar" ? 1400 : 1200;
+      const adimF = t => { const p = Math.min(1, (t - t0) / sure); let y; if (p < .35) { const q = p / .35; y = 40 + (125 - 40) * q * q; } else { const q = (p - .35) / .65, e = 1 - Math.pow(1 - q, 3); y = 125 + (hedefY - 125) * e + Math.sin(q * 12) * (1 - q) * 6; } cg.setAttribute("transform", "translate(300 " + y.toFixed(1) + ")"); if (p < 1) requestAnimationFrame(adimF); else this.bitir(sonuc); };
+      requestAnimationFrame(adimF);
+    },
+    bitir(sonuc) {
+      const c = this.CISIM[D.cisim], s = this.SIVI[D.sivi], ad = { yuzer: "yüzer", askida: "askıda kalır", batar: "batar" }[sonuc];
+      const iliski = sonuc === "yuzer" ? "küçük" : sonuc === "askida" ? "eşit" : "büyük";
+      const acik = c.ad + " (" + tr(c.d, 2) + " g/cm³), " + s.ad.toLowerCase() + " içinde " + ad + ": cismin yoğunluğu sıvınınkinden " + iliski + ".";
+      gorevSonuc(D.tahmin === sonuc, acik);
+    },
+    gorevler: [
+      { tip: "dusur", metin: "Tahta bloğu suya bırak. Önce tahminini seç!", ayar: { cisim: "tahta", sivi: "su" } },
+      { tip: "dusur", metin: "Demir bilyeyi suya bırak. Tahminin ne?", ayar: { cisim: "demir", sivi: "su" } },
+      { tip: "dusur", metin: "Yumurtayı suya bırak. Ne olacak?", ayar: { cisim: "yumurta", sivi: "su" } },
+      { tip: "dusur", metin: "Şimdi yumurtayı çok tuzlu suya bırak!", ayar: { cisim: "yumurta", sivi: "cok" } },
+      { tip: "dusur", metin: "Yumurtayı az tuzlu suya bırak. Bu sefer ne olur?", ayar: { cisim: "yumurta", sivi: "az" } }
+    ] },
+
+  // 4. HALAT ÇEKME
+  { ad: "Kuvvet Yarışı", simge: "🪢", konu: "Bileşke kuvvet",
+    giris: "Kutuya iki taraftan kuvvet uygula. Kuvvetleri değiştir, bileşke kuvveti gör ve “Çek!” düğmesiyle kutunun nereye gideceğini izle.",
+    kur() {
+      D = { sol: 10, sag: 10, x: 0, cekildi: false };
+      svg = S("svg", { viewBox: "0 0 600 250" });
+      svg.innerHTML = '<rect width="600" height="250" fill="#eaf6fb"/><rect y="180" width="600" height="70" fill="#d6f3ff"/><path d="M0 182 h600" stroke="#9fd2ea" stroke-width="4"/>' +
+        Array.from({ length: 12 }, (_, i) => '<path d="M' + (i * 52 + 10) + ' 200 l18 0" stroke="#fff" stroke-width="3" opacity=".8"/>').join("") +
+        '<path d="M300 186 v14" stroke="#e8811a" stroke-width="3"/><text x="300" y="216" text-anchor="middle" font-size="11" fill="#6b7a74" font-weight="700">başlangıç</text>' +
+        '<g id="kutuG"></g><g id="oklar"></g><g id="bileske"></g>';
+      $("#sahne").appendChild(svg);
+      const k = $("#kontroller");
+      const kuv = (taraf, ad) => { const gr = el("div", "grup"); gr.appendChild(el("b", "", ad)); const ek = el("button", "sec", "−10 N"), art = el("button", "sec", "+10 N"); ek.type = art.type = "button"; ek.addEventListener("click", () => { D[taraf] = Math.max(0, D[taraf] - 10); D.cekildi = false; SES.tik(); this.ciz(); }); art.addEventListener("click", () => { D[taraf] = Math.min(50, D[taraf] + 10); D.cekildi = false; SES.tik(); this.ciz(); }); gr.appendChild(ek); gr.appendChild(art); return gr; };
+      k.appendChild(kuv("sol", "⬅ Sol kuvvet:")); k.appendChild(kuv("sag", "Sağ kuvvet ➡"));
+      const c = el("button", "sec eylem", "Çek! 🚀"); c.type = "button"; c.addEventListener("click", () => this.cek()); k.appendChild(c);
+      const s = el("button", "sec", "↺ Sıfırla"); s.type = "button"; s.addEventListener("click", () => { D.x = 0; D.cekildi = false; this.ciz(); }); k.appendChild(s);
+      this.ciz();
+    },
+    ciz() {
+      const R = D.sag - D.sol, x = 300 + D.x, kg = svg.querySelector("#kutuG");
+      const yuz = R === 0 ? "M-8 12 h16" : "M-9 10 q9 8 18 0";
+      kg.innerHTML = '<g transform="translate(' + x + ' 145)"><rect x="-34" y="-34" width="68" height="68" rx="8" fill="#ffb347" stroke="#c76a0e" stroke-width="3"/><path d="M-34 -10 h68" stroke="#c76a0e" stroke-width="2" opacity=".5"/><circle cx="-11" cy="-2" r="4" fill="#3d2c08"/><circle cx="11" cy="-2" r="4" fill="#3d2c08"/><path d="' + yuz + '" stroke="#3d2c08" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+      const ok = svg.querySelector("#oklar"); ok.innerHTML = "";
+      const okCiz = (x1, uz, yon, renk, yazi) => { if (!uz) return; const x2 = x1 + yon * uz; ok.appendChild(S("path", { d: "M" + x1 + " 145 H" + x2, stroke: renk, "stroke-width": 8, "stroke-linecap": "round" })); ok.appendChild(S("path", { d: "M" + (x2 + yon * 14) + " 145 l" + (-yon * 16) + " -12 v24z", fill: renk })); const t = S("text", { x: x1 + yon * uz / 2, y: 128, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: renk }); t.textContent = yazi; ok.appendChild(t); };
+      okCiz(x - 36, D.sol * 2.4, -1, "#2f6fb0", D.sol + " N");
+      okCiz(x + 36, D.sag * 2.4, 1, "#b3412f", D.sag + " N");
+      const b = svg.querySelector("#bileske"); b.innerHTML = '<rect x="190" y="14" width="220" height="44" rx="12" fill="#fff" stroke="#164838" stroke-width="3"/>';
+      const t = S("text", { x: 300, y: 43, "text-anchor": "middle", "font-size": 17, "font-weight": 800, fill: "#164838" }); t.textContent = "Bileşke: " + (R === 0 ? "0 N (denge)" : Math.abs(R) + " N " + (R > 0 ? "sağa ➡" : "⬅ sola")); b.appendChild(t);
+      olcumYaz([{ html: "Sol: <b>" + D.sol + " N</b>" }, { html: "Sağ: <b>" + D.sag + " N</b>" }, { html: "Bileşke: <b>" + Math.abs(R) + " N</b>" }, { formul: 1, html: "Zıt yönlü kuvvetler: R = F₁ − F₂" }]);
+      gorevKontrol();
+    },
+    cek() {
+      const R = D.sag - D.sol, bas = D.x, hedef = Math.max(-220, Math.min(220, bas + R * 4)), t0 = performance.now();
+      if (R !== 0) SES.vin(); else SES.tik();
+      const adimF = t => { const p = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - p, 2); D.x = R === 0 ? bas + Math.sin(p * 30) * 3 * (1 - p) : bas + (hedef - bas) * e; this.ciz(); if (p < 1) requestAnimationFrame(adimF); else { if (R === 0) D.x = bas; D.cekildi = true; this.ciz(); } };
+      requestAnimationFrame(adimF);
+    },
+    gorevler: [
+      { tip: "durum", metin: "Kutuyu 20 N’luk bileşke kuvvetle SAĞA çek. Kuvvetleri ayarla ve “Çek!” düğmesine bas.", kosul: () => D.cekildi && D.sag - D.sol === 20, aciklama: "Zıt yönlü kuvvetlerin bileşkesi, büyük kuvvetten küçük kuvvet çıkarılarak bulunur ve büyük kuvvet yönündedir." },
+      { tip: "durum", metin: "İki tarafa da kuvvet uygula ama kutu hiç hareket etmesin. Sonra “Çek!” de.", kosul: () => D.cekildi && D.sol === D.sag && D.sol > 0, aciklama: "Eşit büyüklükte zıt yönlü kuvvetlerin bileşkesi sıfırdır; kuvvetler dengelenmiştir, kutu hareket etmez." },
+      { tip: "soru", metin: "Bir kutuya aynı anda sağa doğru 40 N, sola doğru 15 N kuvvet uygulanıyor. Bileşke kuvvet nedir?", secenekler: ["25 N, sağa doğru", "55 N, sağa doğru", "25 N, sola doğru", "40 N, sağa doğru"], dogru: 0, aciklama: "Zıt yönlü kuvvetler çıkarılır: 40 − 15 = 25 N, büyük kuvvetin yönünde (sağa)." }
+    ] },
+
+  // 5. AÇIK HAVA BASINCI
+  { ad: "Dağdaki Barometre", simge: "⛰️", konu: "Açık hava basıncı",
+    giris: "Torricelli’nin cıvalı barometresiyle dağa tırman! Yükseklik değiştikçe cıva sütununu ve kapalı cips paketini gözle.",
+    kur() {
+      D = { h: 1500 };
+      svg = S("svg", { viewBox: "0 0 600 330" });
+      svg.innerHTML = '<defs><linearGradient id="gok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc7f2"/><stop offset="1" stop-color="#e9f7ff"/></linearGradient></defs><rect width="600" height="330" fill="url(#gok)"/>' +
+        '<path d="M0 310 L120 70 L170 130 L230 40 L330 310 Z" fill="#8fb39a"/><path d="M200 82 L230 40 L262 90 L246 84 L232 96 L218 84 Z" fill="#fff"/><rect y="300" width="600" height="30" fill="#4fa3ec"/><path d="M0 302 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>' +
+        '<text x="12" y="296" font-size="12" font-weight="700" fill="#fff">Deniz seviyesi</text>' +
+        '<g id="kisi"></g>' +
+        '<g transform="translate(430 0)"><rect x="40" y="40" width="22" height="260" rx="10" fill="#fff" stroke="#7aa9c4" stroke-width="3" opacity=".9"/><rect id="civa" x="44" y="80" width="14" height="216" fill="#9aa7b4"/><rect x="0" y="282" width="102" height="30" rx="8" fill="#cfd8dc" stroke="#7a8a94" stroke-width="3"/><rect x="4" y="290" width="94" height="18" rx="5" fill="#9aa7b4"/><g id="cetvel"></g><text id="civaYazi" x="51" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#164838"></text></g>' +
+        '<g id="paket" transform="translate(360 210)"></g>';
+      $("#sahne").appendChild(svg);
+      const c = svg.querySelector("#cetvel");
+      for (let cm = 40; cm <= 80; cm += 10) { const y = 296 - cm * 2.8; c.appendChild(S("path", { d: "M64 " + y + " h10", stroke: "#164838", "stroke-width": 2 })); const t = S("text", { x: 78, y: y + 4, "font-size": 11, fill: "#164838", "font-weight": 700 }); t.textContent = cm; c.appendChild(t); }
+      const k = $("#kontroller"), gr = el("div", "grup"); gr.appendChild(el("b", "", "Yükseklik:"));
+      const r = el("input"); r.type = "range"; r.min = 0; r.max = 4000; r.step = 250; r.value = 1500; r.setAttribute("aria-label", "Yükseklik");
+      r.addEventListener("input", () => { D.h = +r.value; this.ciz(); }); gr.appendChild(r); k.appendChild(gr);
+      k.appendChild(secGrubu("", [[0, "Deniz kıyısı"], [2000, "Yayla"], [4000, "Zirve"]], null, v => { D.h = v; r.value = v; this.ciz(); }));
+      this.ciz();
+    },
+    basinc() { return 76 * Math.exp(-D.h / 8000); },
+    ciz() {
+      const P = this.basinc(), civa = svg.querySelector("#civa"), hc = P * 2.8;
+      civa.setAttribute("y", 296 - hc); civa.setAttribute("height", hc);
+      svg.querySelector("#civaYazi").textContent = tr(P, 1) + " cmHg";
+      // dağdaki kişi: 0 m = kıyı (x 40, y 296), 4000 m = zirve (x 230, y 44)
+      const p = D.h / 4000, x = 40 + 190 * p, y = 296 - 252 * p;
+      svg.querySelector("#kisi").innerHTML = '<g transform="translate(' + x + ' ' + y + ')"><circle cx="0" cy="-26" r="8" fill="#f6cfa8"/><path d="M-9 -30 q9 -12 18 0z" fill="#e8811a"/><circle cx="-3" cy="-26" r="1.4" fill="#222"/><circle cx="3" cy="-26" r="1.4" fill="#222"/><rect x="-7" y="-18" width="14" height="14" rx="4" fill="#2f6fb0"/><rect x="5" y="-17" width="6" height="11" rx="2" fill="#7a5230"/><path d="M-4 -4 l-3 6 M4 -4 l3 6" stroke="#333" stroke-width="3"/></g>';
+      const sis = 1 + (76 / P - 1) * 1.6;
+      svg.querySelector("#paket").innerHTML = '<g transform="scale(' + sis.toFixed(3) + ' ' + (1 + (sis - 1) * .6).toFixed(3) + ')"><path d="M-22 -30 h44 l-4 6 q10 24 0 48 l4 6 h-44 l4 -6 q-10 -24 0 -48z" fill="#ffd45c" stroke="#e0a800" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="11" font-weight="800" fill="#b3412f">CİPS</text></g><text x="0" y="52" text-anchor="middle" font-size="11" fill="#164838" font-weight="700">kapalı paket</text>';
+      olcumYaz([{ html: "Yükseklik: <b>" + tr(D.h) + " m</b>" }, { html: "Açık hava basıncı: <b>≈ " + tr(P, 1) + " cmHg</b>" }, { formul: 1, html: "Deniz seviyesinde: 76 cmHg = 1 atm" }]);
+      gorevKontrol();
+    },
+    gorevler: [
+      { tip: "durum", metin: "Barometreyi deniz kıyısına götür. Cıva sütunu kaç cm yükseliyor?", kosul: () => D.h === 0, aciklama: "Torricelli deniz seviyesinde cıva sütununun 76 cm yükseldiğini buldu: 1 atm = 76 cmHg." },
+      { tip: "durum", metin: "Şimdi dağın zirvesine (4000 m) tırman. Cıva sütununa ve cips paketine ne oldu?", kosul: () => D.h === 4000, aciklama: "Yükseldikçe açık hava basıncı azalır: cıva sütunu kısalır, kapalı paketin içindeki hava paketi şişirir." },
+      { tip: "soru", metin: "Yükseklere çıkıldıkça açık hava basıncı neden azalır?", secenekler: ["Üstümüzdeki hava sütunu kısalır ve hava seyrekleşir.", "Yükseklerde yer çekimi hiç yoktur.", "Dağlarda cıva buharlaşır.", "Yükseklerde hava daha yoğundur."], dogru: 0, aciklama: "Açık hava basıncı, üstümüzdeki havanın ağırlığından kaynaklanır. Yükseldikçe üstte kalan hava azalır ve seyrekleşir." }
+    ] }
+];
+
+// ---------- Akış ----------
+function gorevler() { return DENEYLER[deney].gorevler; }
+function rozetYaz() {
+  const r = $("#rozetler"); r.innerHTML = "";
+  DENEYLER.forEach((d, i) => { const s = el("span", i < deney ? "tamam" : i === deney ? "aktif" : "", d.simge); s.title = d.ad; r.appendChild(s); });
+  r.appendChild(el("span", "deney-ad", (deney + 1) + ". Deney: " + DENEYLER[deney].ad));
+  r.lastChild.style.cssText = "width:auto;height:auto;border:none;background:none;filter:none;opacity:1;box-shadow:none;justify-content:flex-start";
+}
+function deneyBasla(n) {
+  deney = n; gorevNo = 0; kilit = false;
+  $("#sahne").innerHTML = ""; $("#kontroller").innerHTML = ""; $("#olcum").innerHTML = ""; $("#gorevEk").innerHTML = "";
+  rozetYaz();
+  const d = DENEYLER[n];
+  pencereAc('<div class="ust-yazi">' + (n + 1) + '. DENEY / ' + DENEYLER.length + ' · ' + d.konu.toLocaleUpperCase("tr-TR") + '</div><h3></h3><p></p><button class="btn btn-ana" type="button" id="deneyBasla">Deneye Başla ▶</button>');
+  $("#pencere h3").textContent = d.simge + " " + d.ad; $("#pencere p").textContent = d.giris;
+  $("#deneyBasla").addEventListener("click", () => { pencereKapat(); d.kur(); gorevGoster(); });
+}
+function gorevGoster() {
+  kilit = false;
+  const d = DENEYLER[deney], gl = d.gorevler, gv = gl[gorevNo];
+  $("#gorevSay").textContent = "Görev " + (gorevNo + 1) + "/" + gl.length;
+  $("#gorevBas").textContent = gv.tip === "soru" ? "SORU" : gv.tip === "dusur" ? "TAHMİN ET VE DENE" : "GÖREV";
+  $("#gorevMetin").textContent = gv.metin;
+  const ek = $("#gorevEk"); ek.innerHTML = "";
+  geriBos(gv.tip === "soru" ? "Deneyle test edip doğru cevabı seç." : gv.tip === "dusur" ? "Tahminini seç ve cismi bırak." : "Düzeneği değiştirerek görevi tamamla.");
+  if (gv.tip === "soru") {
+    const kut = el("div", "secenekler");
+    const sira = gv.secenekler.map((s, i) => i).sort(() => Math.random() - .5);
+    sira.forEach(i => { const b = el("button", "", gv.secenekler[i]); b.type = "button"; b.addEventListener("click", () => soruCevap(b, i === gv.dogru, gv)); kut.appendChild(b); });
+    ek.appendChild(kut);
+  } else if (gv.tip === "dusur") {
+    D.cisim = gv.ayar.cisim; D.sivi = gv.ayar.sivi;
+    const d3 = DENEYLER[deney];
+    document.querySelectorAll("#kontroller .grup").forEach((gr, gi) => { const deger = gi === 0 ? D.cisim : D.sivi; const anahtarlar = Object.keys(gi === 0 ? d3.CISIM : d3.SIVI); gr.querySelectorAll(".sec").forEach((b, bi) => b.classList.toggle("aktif", anahtarlar[bi] === deger)); });
+    d3.sifirla();
+  } else gorevKontrol();
+}
+function gorevKontrol() {
+  if (kilit) return;
+  const gv = (gorevler() || [])[gorevNo]; if (!gv || gv.tip !== "durum") return;
+  if ($("#katman").hidden && gv.kosul()) { kilit = true; SES.dogru(); puan += 10; tamamlanan++; puanYaz(); geriBildir("iyi", "✓ Görev tamam! " + gv.aciklama, { yazi: "Devam ▶", f: sonrakiGorev }); }
+}
+function soruCevap(b, dogru, gv) {
+  if (kilit) return;
+  if (dogru) { kilit = true; SES.dogru(); puan += 10; tamamlanan++; puanYaz(); b.classList.add("dogru"); document.querySelectorAll(".secenekler button").forEach(x => x.disabled = true); geriBildir("iyi", "✓ Doğru! " + gv.aciklama, { yazi: "Devam ▶", f: sonrakiGorev }); }
+  else { SES.yanlis(); hata++; b.classList.add("yanlis"); b.disabled = true; geriBildir("kotu", "✗ Bu değil. Deneyde dene, sonra tekrar seç!"); }
+}
+function gorevSonuc(dogru, acik) {
+  if (dogru) { SES.dogru(); puan += 10; tamamlanan++; puanYaz(); geriBildir("iyi", "✓ Tahminin doğru! " + acik, { yazi: "Devam ▶", f: sonrakiGorev }); }
+  else { SES.yanlis(); hata++; tamamlanan++; geriBildir("kotu", "✗ Tahminin tutmadı. " + acik, { yazi: "Devam ▶", f: sonrakiGorev }); }
+  kilit = true;
+}
+function sonrakiGorev() {
+  gorevNo++;
+  if (gorevNo >= gorevler().length) { deneyBitti(); return; }
+  gorevGoster();
+}
+function deneyBitti() {
+  SES.bitti(); const son = deney === DENEYLER.length - 1, d = DENEYLER[deney];
+  pencereAc('<div class="ust-yazi">DENEY TAMAMLANDI 🎉</div><h3></h3><p></p><ul><li>' + DEFTER[deney] + '</li></ul><button class="btn btn-ana" type="button" id="devam"></button>');
+  $("#pencere h3").textContent = d.simge + " " + d.ad; $("#pencere p").textContent = "Bu deneyden laboratuvar defterine not düştük:";
+  $("#devam").textContent = son ? "Sonuçları Gör 🏆" : "Sonraki Deney ▶";
+  $("#devam").addEventListener("click", () => { pencereKapat(); if (son) bitir(); else deneyBasla(deney + 1); });
+}
+function bitir() {
+  const yildiz = hata <= 1 ? 3 : hata <= 4 ? 2 : 1;
+  const y = $("#yildizlar"); y.innerHTML = ""; for (let i = 0; i < 3; i++) y.appendChild(el("span", i < yildiz ? "" : "bos", "★"));
+  $("#sonBaslik").textContent = yildiz === 3 ? "Harika! Gerçek bir genç fizikçisin! 🏆" : yildiz === 2 ? "Çok iyi, aferin! 👏" : "Deneyler tamam, tekrar dene! 💪";
+  $("#sonPuan").textContent = puan; $("#sonHata").textContent = hata; $("#sonGorev").textContent = tamamlanan;
+  const df = $("#defter"); df.innerHTML = ""; DEFTER.forEach((t, i) => { const d = el("div"); d.innerHTML = DENEYLER[i].simge + " " + t; df.appendChild(d); });
+  ekranGoster("sonuc"); $("#yeniden").focus();
+}
+function basla() { puan = 0; hata = 0; tamamlanan = 0; puanYaz(); ekranGoster("oyun"); deneyBasla(0); }
+
+function hazirla() {
+  document.title = AYARLAR.baslik; $("#baslik").textContent = AYARLAR.baslik; $("#konu").textContent = AYARLAR.konu; $("#not").textContent = AYARLAR.not;
+  $("#girisYazi").textContent = "Beş minik deneyle kuvvet ve basıncı keşfet! Düzenekleri değiştir, tahmin et, sonucu kendi gözünle gör.";
+  DENEYLER.forEach(d => { const x = el("div"); x.appendChild(el("span", "", d.simge)); x.appendChild(document.createTextNode(d.ad)); $("#deneyListe").appendChild(x); });
+  ["🔬 Her deneyde düzeneği düğmelerle değiştirebilirsin.", "🎯 Görevleri tamamla, soruları deneyle test ederek cevapla.", "🤔 “Tahmin et ve dene” görevlerinde önce tahminini seç, sonra sonucu izle.", "📓 Her deney sonunda laboratuvar defterine bir not eklenir."].forEach(t => $("#kurallar").appendChild(el("li", "", t)));
+}
+$("#sesBtn").addEventListener("click", () => { sesAcik = !sesAcik; $("#sesBtn").textContent = sesAcik ? "🔊" : "🔇"; });
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>

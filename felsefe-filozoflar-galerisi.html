@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filozoflar Galerisi</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; --muze:#3a1f2b; --muze2:#55303f; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 760px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: linear-gradient(90deg, #164838, #1f6b52); color: var(--krem); padding: 12px 18px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; } .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .ust-sag { display: flex; gap: 8px; align-items: center; }
+  .rozet { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ses { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); color: var(--krem); border-radius: 999px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+  .govde { padding: 14px 16px 16px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris h2 { color: var(--yesil); font-size: 25px; margin: 8px 0 4px; }
+  .giris p { color: var(--gri); margin: 0 0 12px; }
+  .vitrin { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 14px; border-radius: 16px; background: linear-gradient(180deg, var(--muze2), var(--muze)); margin-bottom: 4px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 540px; text-align: left; display: grid; gap: 7px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; }
+  .turlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 14px; }
+  .turlar span { font-size: 13.5px; font-weight: 700; border-radius: 999px; padding: 6px 13px; color: #fff; }
+  .not { font-size: 12.5px; color: var(--gri); font-style: italic; margin: 0 0 14px !important; }
+  .btn { font: inherit; font-weight: 800; font-size: 16px; border: none; border-radius: 12px; padding: 12px 26px; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); box-shadow: 0 4px 0 #0c2f24; } .btn-ana:hover { background: var(--yesil2); }
+  .btn-ana:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c2f24; }
+  .btn-kucuk { font: inherit; font-weight: 700; font-size: 13.5px; border-radius: 999px; padding: 7px 14px; cursor: pointer; background: #fff; color: var(--yesil); border: 2px solid var(--altin); }
+  .btn-kucuk:disabled { opacity: .45; cursor: default; }
+  .ust-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tur-ad { font-size: 13px; font-weight: 800; color: #fff; border-radius: 999px; padding: 5px 12px; }
+  .ilerleme { flex: 1; min-width: 120px; height: 10px; background: #efe7cf; border-radius: 999px; overflow: hidden; }
+  .ilerleme div { height: 100%; width: 0; background: var(--altin); transition: width .3s; }
+  .hata-say { font-size: 13.5px; font-weight: 700; color: var(--gri); white-space: nowrap; }
+  .salon { position: relative; border-radius: 16px; padding: 14px; background: radial-gradient(circle at 50% 0%, #6b3a4d 0%, var(--muze2) 40%, var(--muze) 100%); color: #fff; min-height: 380px; }
+  .salon::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: repeating-linear-gradient(90deg, #2b1720 0 40px, #33202a 40px 80px); border-radius: 0 0 16px 16px; opacity: .7; }
+  .salon > * { position: relative; }
+  /* Amblem kartı */
+  .amblem { width: 112px; background: linear-gradient(180deg, #fffaf0, #f3e6c4); border: 4px solid var(--altin); border-radius: 12px; padding: 6px 6px 8px; text-align: center; color: var(--metin); box-shadow: 0 6px 0 #9a7a33, 0 10px 18px rgba(0,0,0,.35); position: relative; }
+  .amblem .simge { width: 76px; height: 76px; margin: 0 auto 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.15), 0 0 0 3px #fff; }
+  .amblem .ad { font-weight: 800; font-size: 13.5px; color: var(--yesil); line-height: 1.15; }
+  .amblem .donem { font-size: 10.5px; color: var(--gri); font-weight: 700; margin-top: 2px; }
+  .amblem.kucuk { width: 84px; padding: 4px 4px 6px; border-width: 3px; box-shadow: 0 4px 0 #9a7a33; }
+  .amblem.kucuk .simge { width: 52px; height: 52px; font-size: 27px; }
+  .amblem.kucuk .ad { font-size: 11.5px; }
+  /* 1. aşama */
+  .alinti { background: #fffaf0; color: var(--metin); border-radius: 14px; padding: 14px 18px 12px 52px; position: relative; font-size: 17px; line-height: 1.45; font-weight: 600; border: 3px solid var(--altin); min-height: 74px; }
+  .alinti::before { content: "❝"; position: absolute; left: 12px; top: 2px; font-size: 44px; color: var(--altin); line-height: 1; }
+  .ipucu-satir { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; font-size: 13px; color: #f3dfe6; }
+  .ipucu-bilgi { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ipucu-bilgi span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+  .secenek-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; padding-bottom: 30px; }
+  .secenek { background: none; border: none; padding: 0; cursor: pointer; font: inherit; transition: transform .15s; }
+  .secenek:hover:not(:disabled) { transform: translateY(-4px) rotate(-1deg); }
+  .secenek:disabled { cursor: default; }
+  .secenek.dogru .amblem { border-color: #5fd38a; box-shadow: 0 6px 0 #2e8b57, 0 0 0 4px rgba(95,211,138,.5); }
+  .secenek.yanlis .amblem { opacity: .45; filter: grayscale(.6); }
+  .secenek.sall { animation: sall .4s; }
+  @keyframes sall { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  /* 2. aşama: eşleştirme */
+  .eslestir { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 60px; padding-bottom: 30px; }
+  .eslestir svg.cizgi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .sol-ogeler, .sag-ogeler { display: grid; gap: 10px; }
+  .ogeler-b { font: inherit; display: flex; align-items: center; gap: 8px; border-radius: 12px; padding: 6px 10px; cursor: pointer; text-align: left; min-height: 56px; transition: transform .12s, box-shadow .12s; }
+  .sol-ogeler .ogeler-b { background: #fffaf0; border: 3px solid var(--altin); color: var(--yesil); font-weight: 800; font-size: 14.5px; }
+  .sol-ogeler .ogeler-b .mini { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; box-shadow: 0 0 0 2px #fff; }
+  .sag-ogeler .ogeler-b { background: rgba(255,255,255,.1); border: 2px dashed rgba(255,255,255,.5); color: #fff; font-weight: 700; font-size: 14px; justify-content: center; text-align: center; }
+  .ogeler-b.secili { box-shadow: 0 0 0 4px var(--altin); transform: scale(1.02); }
+  .ogeler-b.tamam { cursor: default; opacity: .9; }
+  .sol-ogeler .ogeler-b.tamam { border-color: #5fd38a; }
+  .sag-ogeler .ogeler-b.tamam { border-style: solid; border-color: #5fd38a; background: rgba(95,211,138,.2); }
+  .ogeler-b.sall { animation: sall .4s; }
+  /* 3. aşama: zaman tüneli */
+  .tunel-kart { display: flex; justify-content: center; min-height: 150px; align-items: center; }
+  .caglar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; padding-bottom: 30px; }
+  .cag { font: inherit; background: rgba(255,255,255,.08); border: 2px solid rgba(214,172,82,.7); border-radius: 12px; padding: 8px 6px; color: #fff; cursor: pointer; min-height: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: background .15s, transform .15s; }
+  .cag:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+  .cag b { font-size: 13.5px; } .cag small { font-size: 11.5px; opacity: .85; }
+  .cag .yerlesen { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 4px; }
+  .cag .yerlesen span { font-size: 18px; }
+  .cag.iyi { background: rgba(95,211,138,.3); } .cag.kotu { background: rgba(255,138,122,.3); animation: sall .4s; }
+  .tunel-cizgi { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #d6ac52, #f3dfe6, #d6ac52); margin: 10px 4px 0; position: relative; }
+  /* Ortak */
+  .geri { min-height: 48px; margin-top: 8px; border-radius: 12px; padding: 8px 14px; font-weight: 600; font-size: 14.5px; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .geri.bos { background: transparent; color: var(--gri); font-size: 13.5px; }
+  .geri.iyi { background: #e3f3e9; color: #1f5e3b; border: 2px solid #2e8b57; }
+  .geri.kotu { background: #fbe9e6; color: #8a2f21; border: 2px solid var(--kirmizi); }
+  .katman { position: absolute; inset: -6px; background: rgba(58,31,43,.88); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 5; border-radius: 14px; }
+  .pencere { background: #fff; border-radius: 16px; padding: 16px 18px; width: 100%; max-width: 520px; max-height: 100%; overflow: auto; text-align: center; border: 3px solid var(--altin); }
+  .pencere .ust-yazi { font-size: 12px; font-weight: 800; color: #a8802f; letter-spacing: .6px; }
+  .pencere h3 { margin: 4px 0 8px; color: var(--yesil); font-size: 21px; }
+  .pencere p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; }
+  .pencere ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 5px; text-align: left; }
+  .pencere li { background: var(--krem); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; line-height: 1.35; }
+  .pencere li b { color: var(--yesil); }
+  .yeni-kart { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--krem); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+  .yeni-kart .bilgi { font-size: 13.5px; line-height: 1.4; }
+  .yeni-kart .bilgi b { color: var(--yesil); font-size: 15px; }
+  .sarici { position: relative; }
+  .ipucu { text-align: center; font-size: 12.5px; color: var(--gri); margin-top: 8px; }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 24px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); } .istat span { font-size: 12.5px; color: var(--gri); }
+  .albüm-baslik { color: var(--gri); margin: 0 0 8px; font-weight: 700; }
+  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; text-align: left; margin-bottom: 16px; }
+  .album .kart { background: var(--krem); border-radius: 12px; padding: 8px; display: flex; gap: 8px; align-items: flex-start; border: 2px solid #efe2bd; }
+  .album .kart .simge { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 23px; flex: none; box-shadow: 0 0 0 2px #fff; }
+  .album .kart b { color: var(--yesil); font-size: 14px; display: block; }
+  .album .kart em { font-style: normal; font-size: 11.5px; color: #a8802f; font-weight: 700; display: block; }
+  .album .kart small { font-size: 12.3px; line-height: 1.35; display: block; margin-top: 2px; }
+  .album .kart.kilit { opacity: .45; filter: grayscale(1); }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) {
+    body { padding: 4px; } .govde { padding: 10px; } .ust h1 { font-size: 16.5px; }
+    .secenek-izgara { grid-template-columns: repeat(2, 1fr); }
+    .alinti { font-size: 15.5px; padding-left: 44px; }
+    .eslestir { gap: 8px 24px; } .sol-ogeler .ogeler-b { font-size: 12.5px; padding: 4px 6px; gap: 5px; } .sol-ogeler .ogeler-b .mini { width: 30px; height: 30px; font-size: 17px; } .sag-ogeler .ogeler-b { font-size: 12px; padding: 4px; }
+    .caglar { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik">Filozoflar Galerisi</h1><div class="konu" id="konu"></div></div>
+    <div class="ust-sag"><div class="rozet" id="rozet">⭐ 0</div><button class="ses" id="sesBtn" type="button" aria-label="Sesi aç/kapat">🔊</button></div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <div class="vitrin" id="vitrin"></div>
+      <h2>Filozoflar Galerisi</h2>
+      <p id="girisYazi"></p>
+      <div class="turlar" id="turListe"></div>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not"></p>
+      <button class="btn btn-ana" id="basla" type="button">Galeriye Gir 🏛️</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="ust-bar">
+        <span class="tur-ad" id="turAd">1. Salon</span>
+        <div class="ilerleme"><div id="ilerleme"></div></div>
+        <span class="hata-say" id="hataSay">Hata: 0</span>
+      </div>
+      <div class="sarici">
+        <div class="salon" id="alan"></div>
+        <div class="geri bos" id="geri"></div>
+        <div class="katman" id="katman" hidden><div class="pencere" id="pencere"></div></div>
+      </div>
+      <div class="ipucu" id="ipucu"></div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2 id="sonBaslik">Tebrikler!</h2>
+      <div class="istat">
+        <div><b id="sonPuan">0</b><span>Puan</span></div>
+        <div><b id="sonKart">0</b><span>Toplanan kart</span></div>
+        <div><b id="sonHata">0</b><span>Hata</span></div>
+      </div>
+      <p class="albüm-baslik">🗂️ Filozof Kartları Albümün</p>
+      <div class="album" id="album"></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  FİLOZOFLARI BURADAN DÜZENLEYEBİLİRSİNİZ
+//  Kaynak: MEB 10. Sınıf Felsefe Ders Kitabı (varlık, bilgi, ahlak, estetik,
+//  siyaset ve bilim felsefesi üniteleri)
+//  cag: 0 = MÖ 6. yy–MS 2. yy, 1 = MS 2.–15. yy, 2 = 15.–18. yy, 3 = 19. yy ve sonrası
+// =====================================================================
+const AYARLAR = {
+  baslik: "Filozoflar Galerisi",
+  konu: "Lise 10. Sınıf • Felsefe • Filozoflar ve Görüşleri",
+  not: "Görüşler, 10. sınıf Felsefe ders kitabındaki anlatımlardan yararlanılarak hazırlanmıştır. Filozofların gerçek görünümleri bilinmediğinden kartlarda düşüncelerini anlatan simgeler kullanılmıştır."
+};
+
+const FILOZOFLAR = [
+  { id: "thales", ad: "Thales", donem: "MÖ 6. yüzyıl", yer: "Antik Yunan", alan: "Varlık felsefesi", cag: 0, simge: "💧", renk: "#7cc7f2", akim: "Arkhe: su",
+    ipuclari: ["Doğada değişen varlıkların ötesinde değişmeyen bir ana madde (arkhe) olduğunu düşünen ilk filozof olarak bilinirim.", "Bana göre her şeyin varlık nedeni olan ana madde sudur."],
+    ozet: "Varlığın ana maddesini (arkhe) soran ilk filozof. Ona göre ana madde sudur." },
+  { id: "herakleitos", ad: "Herakleitos", donem: "MÖ 6.–5. yüzyıl", yer: "Antik Yunan", alan: "Varlık felsefesi", cag: 0, simge: "🔥", renk: "#ff9a5c", akim: "Oluş (değişim) felsefesi",
+    ipuclari: ["Aynı nehre iki kez girilmez.", "Değişmeden kalan tek şey, değişimin kendisidir. Değişimi düzenleyen ilkeye logos derim.", "Varlığın ana maddesi sürekli değişen ateştir."],
+    ozet: "Her şey sürekli değişir; değişimi logos düzenler. Ana madde ateştir. “Aynı nehre iki kez girilmez.”" },
+  { id: "pythagoras", ad: "Pythagoras", donem: "MÖ 6. yüzyıl", yer: "Antik Yunan", alan: "Varlık ve estetik", cag: 0, simge: "📐", renk: "#b39ddb", akim: "Güzel: uyum ve orantı",
+    ipuclari: ["Bilgeliğin tanrılara özgü olduğunu, insanın bilgeliği sevip ona ulaşmaya çalışması gerektiğini savundum.", "Bana göre güzel, doğadaki uyumun kendisidir: orantı, ölçü, simetri."],
+    ozet: "Bilgelik sevgisini öne çıkardı. Güzeli doğadaki uyum, orantı ve simetri olarak gördü." },
+  { id: "demokritos", ad: "Demokritos", donem: "MÖ 5.–4. yüzyıl", yer: "Antik Yunan", alan: "Varlık felsefesi", cag: 0, simge: "⚛️", renk: "#90caf9", akim: "Atomcu materyalizm",
+    ipuclari: ["Tüm varlıkların bölünemeyen ve değişmeyen atomlardan oluştuğunu savundum.", "Varlık anlayışım nedeniyle atomcu materyalist olarak kabul edilirim."],
+    ozet: "Her şey bölünemeyen, değişmeyen atomlardan oluşur. Atomcu materyalizmin temsilcisi." },
+  { id: "protagoras", ad: "Protagoras", donem: "MÖ 5. yüzyıl", yer: "Antik Yunan", alan: "Bilgi felsefesi", cag: 0, simge: "🌬️", renk: "#a5d6a7", akim: "Duyumlar kişiye göre değişir",
+    ipuclari: ["Bilginin temel kaynağı duyumlardır; duyumlar ise insanın içinde bulunduğu duruma göre değişir.", "Üşüyen biri için rüzgâr soğuktur, üşümeyen biri için soğuk değildir."],
+    ozet: "Bilginin kaynağı duyumlardır ve duyumlar kişiden kişiye değişir; kesin bilgiye kuşkuyla bakar." },
+  { id: "gorgias", ad: "Gorgias", donem: "MÖ 5. yüzyıl", yer: "Antik Yunan", alan: "Varlık ve bilgi", cag: 0, simge: "🚫", renk: "#ef9a9a", akim: "Şüphecilik (septisizm)",
+    ipuclari: ["Hiçbir şey yoktur. Eğer bir şey varsa bilinemez. Eğer biliniyorsa başkalarına aktarılamaz.", "Evrensel bir varlık anlayışını reddederek “Varlık yoktur.” görüşünü savundum."],
+    ozet: "“Hiçbir şey yoktur; varsa bilinemez; bilinse de aktarılamaz.” Şüpheciliğin önemli temsilcisi." },
+  { id: "sokrates", ad: "Sokrates", donem: "MÖ 5. yüzyıl", yer: "Antik Yunan", alan: "Bilgi ve ahlak", cag: 0, simge: "❓", renk: "#ffe082", akim: "İroni ve doğurtma yöntemi",
+    ipuclari: ["Doğuştan sahip olunan bilgileri hatırlamak için ironi ve doğurtma (maiotik) yöntemini kullandım.", "Bir konuyu bildiğini iddia edenlere sorular sorarak aslında bilmediklerini fark ettirirdim."],
+    ozet: "Soru sorarak bilgiyi ortaya çıkardı: ironi ve doğurtma (maiotik) yöntemi. Bilginin mümkün olduğunu savundu." },
+  { id: "platon", ad: "Platon", donem: "MÖ 5.–4. yüzyıl", yer: "Antik Yunan", alan: "Varlık ve siyaset", cag: 0, simge: "🏛️", renk: "#ce93d8", akim: "İdealar dünyası",
+    ipuclari: ["İçinde yaşadığımız duyular dünyasının dışında, duyularla algılanamayan bir idealar dünyası vardır.", "İlk ütopya kabul edilen “Devlet” adlı eseri yazdım.", "Görünüş ile gerçeklik arasında ayrım yapan idealist bir filozofum."],
+    ozet: "Duyular dünyasının ötesinde gerçek olan idealar dünyası vardır. İlk ütopya sayılan “Devlet”in yazarı." },
+  { id: "aristoteles", ad: "Aristoteles", donem: "MÖ 4. yüzyıl", yer: "Antik Yunan", alan: "Varlık, ahlak, mantık", cag: 0, simge: "📚", renk: "#80cbc4", akim: "Realizm",
+    ipuclari: ["Varlığı felsefenin ilk konusu olarak niteledim.", "Bana göre iyi, insana mutluluk veren şeydir ve mutluluk bilgiyle ilişkilidir.", "Felsefeyi varlığın ilkeleri ve nedenleri üzerine sistemli bir düşünme olarak gördüm."],
+    ozet: "Realizmin önemli temsilcisi. Varlığı felsefenin ilk konusu saydı; iyi, insana mutluluk verendir." },
+  { id: "epikuros", ad: "Epikuros", donem: "MÖ 4.–3. yüzyıl", yer: "Antik Yunan", alan: "Ahlak felsefesi", cag: 0, simge: "🍇", renk: "#f48fb1", akim: "Hazcılık",
+    ipuclari: ["İnsan yaşamının amacı, acının yokluğu anlamında kullandığım hazdır.", "Haz, bedensel ve ruhsal olarak yoksunluk çekilmemesi hâlidir."],
+    ozet: "Yaşamın amacı hazdır; haz ise acının ve yoksunluğun olmamasıdır." },
+  { id: "farabi", ad: "Fârâbî", donem: "9.–10. yüzyıl", yer: "İslam düşüncesi", alan: "Felsefe ve siyaset", cag: 1, simge: "🏙️", renk: "#ffcc80", akim: "Erdemli şehir (ideal devlet)",
+    ipuclari: ["Felsefeyi “var olmaları bakımından varlıkların bilinmesi” olarak tanımladım.", "Devleti, organları farklı görevler üstlenen bir beden gibi düşündüm; ideal devletin başında erdemli bir yönetici olmalıdır.", "Aklın kendiliğinden sahip olduğu bilgileri kabul eden rasyonalist filozoflardan biriyim."],
+    ozet: "Felsefe: var olmaları bakımından varlıkların bilinmesi. İdeal devleti erdemli bir yöneticiyle birlikte düşündü." },
+  { id: "gazali", ad: "Gazâlî", donem: "11.–12. yüzyıl", yer: "İslam düşüncesi", alan: "Bilgi ve din", cag: 1, simge: "💫", renk: "#b2dfdb", akim: "Mistik sezgicilik",
+    ipuclari: ["Tüm bilgilerimin doğruluğundan şüphe ettiğim bir dönemde hakikate sezgi yoluyla ulaştım.", "Bana göre bilgi, bilinen nesnenin hakikatine uygun örneğinin insanda ortaya çıkmasıdır."],
+    ozet: "Hakikatin bilgisine sezgiyle ulaşılabileceğini savundu (mistik sezgicilik)." },
+  { id: "descartes", ad: "Descartes", donem: "17. yüzyıl", yer: "Fransa", alan: "Bilgi ve varlık", cag: 2, simge: "🧠", renk: "#9fa8da", akim: "Rasyonalizm",
+    ipuclari: ["Düşünüyorum, öyleyse varım.", "Varlığın hem maddi hem de maddi olmayan iki unsurdan oluştuğunu savundum (düalizm).", "Felsefeyi, kesin ve açık bilgiler üzerine kurulan bir düşünce sistemi olarak tanımladım."],
+    ozet: "Rasyonalist ve düalist. Bilgiyi kesin ve açık temellere dayandırdı: “Düşünüyorum, öyleyse varım.”" },
+  { id: "hobbes", ad: "Hobbes", donem: "17. yüzyıl", yer: "İngiltere", alan: "Varlık ve siyaset", cag: 2, simge: "🐉", renk: "#a1887f", akim: "Leviathan",
+    ipuclari: ["İnsanlar güvenlik içinde yaşamak için güçlerini “Leviathan” adını verdiğim güçlü bir yapıya devreder.", "Var olan her şeyin en, boy ve derinliğe sahip cisimlerden ibaret olduğunu savundum."],
+    ozet: "Cisimci materyalist. İnsanlar düzen için güçlerini Leviathan adlı güçlü devlete devreder." },
+  { id: "locke", ad: "Locke", donem: "17. yüzyıl", yer: "İngiltere", alan: "Bilgi ve siyaset", cag: 2, simge: "📄", renk: "#e6ee9c", akim: "Empirizm",
+    ipuclari: ["İnsan zihni doğuştan boş bir levha gibidir.", "Bilgiyi, deneyim yoluyla elde edilen hisler ve düşünceler olarak tanımlarım."],
+    ozet: "Empirist: zihin doğuştan boş bir levhadır, bilgi deneyimle kazanılır." },
+  { id: "berkeley", ad: "Berkeley", donem: "18. yüzyıl", yer: "İrlanda", alan: "Varlık felsefesi", cag: 2, simge: "👁️", renk: "#bcaaa4", akim: "Var olmak algılanmaktır",
+    ipuclari: ["Bahçıvan, bahçedeki kiraz ağacının varlığına onu duyularıyla algıladığı için inanır.", "Var olmak, algılanmaktır."],
+    ozet: "İdealist: bir şeyin var olması algılanmasıdır." },
+  { id: "kant", ad: "Kant", donem: "18. yüzyıl", yer: "Almanya", alan: "Bilgi ve ahlak", cag: 2, simge: "⚖️", renk: "#81d4fa", akim: "Kritisizm",
+    ipuclari: ["Bana göre bilgi, deneyim ve aklın birleşimidir.", "Rasyonalizmi de empirizmi de eleştirerek bilginin kaynağına eleştirel yaklaştım.", "Ahlaki eylem, ödev bilinciyle yapılan eylemdir; evrensel bir ahlak yasası vardır."],
+    ozet: "Kritisizm: bilgi akıl ve deneyimin birleşimidir. Ahlakta ödev bilinci ve evrensel ahlak yasası." },
+  { id: "hegel", ad: "Hegel", donem: "19. yüzyıl", yer: "Almanya", alan: "Varlık felsefesi", cag: 3, simge: "🔄", renk: "#ffab91", akim: "Diyalektik idealizm",
+    ipuclari: ["Bana göre asıl gerçeklik “tin”dir; tin değişerek varlıklar dünyasını meydana getirir.", "Diyalektik idealizmin temsilcisiyim."],
+    ozet: "Diyalektik idealizm: asıl gerçeklik olan tin, değişerek varlıklar dünyasını oluşturur." },
+  { id: "mill", ad: "J. S. Mill", donem: "19. yüzyıl", yer: "İngiltere", alan: "Ahlak felsefesi", cag: 3, simge: "👥", renk: "#c5e1a5", akim: "Faydacılık (toplumsal fayda)",
+    ipuclari: ["İnsanın temel amacı mutluluktur; bir şey ne kadar çok insana faydalıysa o kadar iyidir.", "Eylemlerimizi yönlendiren arzular bireysel çıkara değil toplumsal faydaya dayanmalıdır."],
+    ozet: "Faydacı: iyi olan, en çok insana fayda ve mutluluk sağlayandır." },
+  { id: "bentham", ad: "Bentham", donem: "18.–19. yüzyıl", yer: "İngiltere", alan: "Ahlak felsefesi", cag: 3, simge: "➕", renk: "#fff59d", akim: "En yüksek mutluluk ilkesi",
+    ipuclari: ["Ahlakın temel ölçütü “en yüksek mutluluk”tur.", "Ahlakın amacı, en fazla sayıda varlık için en çok hazzı ve en az acıyı sağlamaktır."],
+    ozet: "Ahlakın ölçütü en yüksek mutluluktur: en çok kişiye en çok haz, en az acı." },
+  { id: "sartre", ad: "Sartre", donem: "20. yüzyıl", yer: "Fransa", alan: "Varlık ve ahlak", cag: 3, simge: "✂️", renk: "#b0bec5", akim: "Varoluşçuluk",
+    ipuclari: ["Bir makas üretilmeden önce ne işe yarayacağı yani özü bellidir; insanda ise varoluş özden önce gelir.", "İnsan, diğer varlıklardan farklı olarak varoluşunun bilincine sahip bir varlıktır."],
+    ozet: "Varoluşçu: insanda varoluş özden önce gelir; insan kendini kendisi belirler." },
+  { id: "popper", ad: "Popper", donem: "20. yüzyıl", yer: "Avusturya/İngiltere", alan: "Bilim felsefesi", cag: 3, simge: "🦢", renk: "#e1f5fe", akim: "Yanlışlanabilirlik",
+    ipuclari: ["“Bütün kuğular beyazdır.” önermesini doğrulamak için şimdiye kadar yaşamış bütün kuğuları gözlemlemek gerekir; bu mümkün değildir.", "Bana göre bir bilginin deney ve gözlemle kesin olarak doğrulanması mümkün değildir."],
+    ozet: "Bilimsel bilgiler kesin olarak doğrulanamaz; bilim yanlışlanabilir önermelerle ilerler." },
+  { id: "kuhn", ad: "Kuhn", donem: "20. yüzyıl", yer: "ABD", alan: "Bilim felsefesi", cag: 3, simge: "🔭", renk: "#9575cd", akim: "Paradigma",
+    ipuclari: ["Bilimsel gelişme sürecini açıklarken “paradigma” kavramını kullandım.", "Klasik bilimin daima doğrusal olarak ilerleyen bilim anlayışına karşı çıktım."],
+    ozet: "Bilim doğrusal ilerlemez; belli dönemde geçerli olan paradigmalar değişir." }
+];
+
+const SALONLAR = [
+  { ad: "Kim Bu Filozof?", renk: "#8e3b5a", tur: 10, aciklama: "Bir filozofun sözü ya da düşüncesi gelecek. Dört karttan doğru filozofu seç. Bildiğin her filozofun kartı albümüne eklenir!" },
+  { ad: "Görüş Eşleştirme", renk: "#2f8fd0", tur: 3, aciklama: "Soldaki filozofları sağdaki görüş ya da akımlarla eşleştir. Önce bir filozofa, sonra onun görüşüne dokun." },
+  { ad: "Zaman Tüneli", renk: "#22a877", tur: 8, aciklama: "Her filozofu yaşadığı döneme yerleştir. Felsefe tarihinde kim nerede duruyor?" }
+];
+const CAGLAR = [
+  { ad: "İlk Çağ", alt: "MÖ 6. yy – MS 2. yy", simge: "🏺" },
+  { ad: "Orta Çağ", alt: "MS 2. yy – 15. yy", simge: "📜" },
+  { ad: "Yeni Çağ", alt: "15. yy – 18. yy", simge: "🖋️" },
+  { ad: "Yakın ve Çağdaş", alt: "19. yy ve sonrası", simge: "💡" }
+];
+// =====================================================================
+//  Bu çizginin altındaki kodu değiştirmenize gerek yok.
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+let salon = 0, adim = 0, liste = [], puan = 0, hata = 0, salonHata = 0, durum = "bekle", kilit = false, toplanan = new Set(), ipucuAcik = false, seciliSol = null, seciliSag = null, eslesen = 0;
+
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+function el(etiket, sinif, metin) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; }
+const F = id => FILOZOFLAR.find(f => f.id === id);
+function arkaplan(renk) { return "radial-gradient(circle at 35% 30%, #fff 0%, " + renk + " 55%, " + renk + " 100%)"; }
+function amblem(f, kucuk) {
+  const a = el("div", "amblem" + (kucuk ? " kucuk" : ""));
+  const s = el("div", "simge", f.simge); s.style.background = arkaplan(f.renk);
+  a.appendChild(s); a.appendChild(el("div", "ad", f.ad)); a.appendChild(el("div", "donem", f.donem));
+  return a;
+}
+
+// ---------- Ses ----------
+let sesBaglam = null, sesAcik = true;
+function bip(f, sure = .1, tip = "triangle", seviye = .06, kayma = 0, gecikme = 0) {
+  if (!sesAcik) return;
+  try { sesBaglam = sesBaglam || new (window.AudioContext || window.webkitAudioContext)(); const t0 = sesBaglam.currentTime + gecikme, o = sesBaglam.createOscillator(), g = sesBaglam.createGain(); o.type = tip; o.frequency.setValueAtTime(f, t0); if (kayma) o.frequency.linearRampToValueAtTime(Math.max(40, f + kayma), t0 + sure); g.gain.setValueAtTime(seviye, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + sure); o.connect(g); g.connect(sesBaglam.destination); o.start(t0); o.stop(t0 + sure + .02); } catch (e) {}
+}
+const SES = { dogru: () => [659, 784, 1046].forEach((f, i) => bip(f, .12, "triangle", .07, 0, i * .07)), yanlis: () => bip(220, .3, "sawtooth", .05, -100), tik: () => bip(660, .06), kart: () => [523, 784, 1046, 1318].forEach((f, i) => bip(f, .1, "sine", .06, 0, i * .06)), bitti: () => [523, 659, 784, 1046, 1318].forEach((f, i) => bip(f, .15, "triangle", .07, 0, i * .09)) };
+
+// ---------- Ortak ----------
+function hataYaz() { $("#hataSay").textContent = "Hata: " + salonHata; }
+function puanYaz() { $("#rozet").textContent = "⭐ " + puan; }
+function ilerle() { $("#ilerleme").style.width = (adim / liste.length * 100) + "%"; }
+function geriBos(t) { const g = $("#geri"); g.className = "geri bos"; g.textContent = t; }
+function geriBildir(tur, html) { const g = $("#geri"); g.className = "geri " + tur; g.innerHTML = "<span>" + html + "</span>"; }
+function pencereAc(html) { $("#pencere").innerHTML = html; $("#katman").hidden = false; const b = $("#pencere button"); if (b) b.focus({ preventScroll: true }); }
+function pencereKapat() { $("#katman").hidden = true; }
+function yanlisSay() { SES.yanlis(); hata++; salonHata++; hataYaz(); }
+const kacis = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function hazirla() {
+  document.title = AYARLAR.baslik; $("#baslik").textContent = AYARLAR.baslik; $("#konu").textContent = AYARLAR.konu; $("#not").textContent = AYARLAR.not;
+  $("#girisYazi").textContent = FILOZOFLAR.length + " filozofun kartı galeride seni bekliyor. Sözlerinden filozofu tanı, görüşleriyle eşleştir, zaman tünelinde yerine koy!";
+  ["sokrates", "platon", "farabi", "descartes", "kant", "sartre"].forEach(id => $("#vitrin").appendChild(amblem(F(id), true)));
+  SALONLAR.forEach((s, i) => { const b = el("span", "", (i + 1) + ". " + s.ad); b.style.background = s.renk; $("#turListe").appendChild(b); });
+  ["🖼️ 1. salonda sözü okuyup filozofu bulursun; bildiğin her filozof albümüne eklenir.",
+   "🔗 2. salonda filozofları görüş ve akımlarıyla eşleştirirsin.",
+   "⏳ 3. salonda filozofları yaşadıkları döneme yerleştirirsin.",
+   "💡 Zorlanırsan ipucu alabilirsin; ipucu puanı biraz azaltır."].forEach(t => $("#kurallar").appendChild(el("li", "", t)));
+}
+
+function salonBasla(n) {
+  salon = n; adim = 0; salonHata = 0; hataYaz();
+  const s = SALONLAR[n];
+  $("#turAd").textContent = (n + 1) + ". Salon · " + s.ad; $("#turAd").style.background = s.renk;
+  $("#alan").innerHTML = ""; geriBos("");
+  if (n === 0) { liste = karistir(FILOZOFLAR).slice(0, s.tur); $("#ipucu").textContent = "Doğru filozofun kartına dokun · Klavyede 1–4"; }
+  else if (n === 1) { const k = karistir(FILOZOFLAR); liste = [k.slice(0, 5), k.slice(5, 10), k.slice(10, 15)]; $("#ipucu").textContent = "Önce filozofa, sonra görüşüne dokun"; }
+  else { liste = karistir(FILOZOFLAR.filter(f => f.id !== "bentham")).slice(0, s.tur); tunelKur(); $("#ipucu").textContent = "Filozofun yaşadığı döneme dokun"; }
+  ilerle();
+  pencereAc('<div class="ust-yazi">' + (n + 1) + '. SALON / ' + SALONLAR.length + '</div><h3></h3><p></p><button class="btn btn-ana" type="button" id="salonBasla">Başla ▶</button>');
+  $("#pencere h3").textContent = s.ad; $("#pencere p").textContent = s.aciklama;
+  $("#salonBasla").addEventListener("click", () => { pencereKapat(); durum = "oyun"; adimGoster(); });
+}
+function adimGoster() {
+  ilerle(); kilit = false;
+  if (adim >= liste.length) { salonBitti(); return; }
+  if (salon === 0) kimAdim(); else if (salon === 1) eslesAdim(); else tunelAdim();
+}
+
+// ---------- 1. Salon: Kim Bu Filozof? ----------
+function kimAdim() {
+  const f = liste[adim], alan = $("#alan"); alan.innerHTML = ""; ipucuAcik = false;
+  const al = el("div", "alinti", f.ipuclari[Math.floor(Math.random() * f.ipuclari.length)]); alan.appendChild(al);
+  const sat = el("div", "ipucu-satir"); const bilgi = el("div", "ipucu-bilgi"); bilgi.id = "ipucuBilgi"; bilgi.appendChild(el("span", "", "Soru " + (adim + 1) + "/" + liste.length));
+  const ib = el("button", "btn-kucuk", "💡 İpucu: dönem ve alan"); ib.type = "button";
+  ib.addEventListener("click", () => { if (kilit || ipucuAcik) return; ipucuAcik = true; ib.disabled = true; SES.tik(); bilgi.appendChild(el("span", "", "⏳ " + f.donem)); bilgi.appendChild(el("span", "", "📖 " + f.alan)); });
+  sat.appendChild(bilgi); sat.appendChild(ib); alan.appendChild(sat);
+  const iz = el("div", "secenek-izgara");
+  const benzer = { mill: "bentham", bentham: "mill" };
+  const digerleri = karistir(FILOZOFLAR.filter(x => x.id !== f.id && x.id !== benzer[f.id])).slice(0, 3);
+  karistir([f, ...digerleri]).forEach(x => { const b = el("button", "secenek"); b.type = "button"; b.dataset.id = x.id; b.appendChild(amblem(x)); b.addEventListener("click", () => kimSec(b)); iz.appendChild(b); });
+  alan.appendChild(iz);
+  geriBos("Bu sözü hangi filozof söylemiş olabilir?");
+}
+function kimSec(b) {
+  if (durum !== "oyun" || kilit || salon !== 0) return;
+  const f = liste[adim];
+  if (b.dataset.id === f.id) {
+    kilit = true; const yeni = !toplanan.has(f.id); toplanan.add(f.id);
+    SES.dogru(); if (yeni) setTimeout(SES.kart, 250);
+    puan += ipucuAcik ? 6 : 10; puanYaz(); b.classList.add("dogru");
+    document.querySelectorAll(".secenek").forEach(x => { if (x !== b) { x.disabled = true; x.classList.add("yanlis"); } });
+    geriBildir("iyi", "✓ Doğru! <b>" + kacis(f.ad) + "</b> · " + kacis(f.akim) + (yeni ? " · 🗂️ Kart albümüne eklendi!" : ""));
+    adim++; setTimeout(adimGoster, 2300);
+  } else {
+    yanlisSay(); b.disabled = true; b.classList.add("yanlis", "sall");
+    const x = F(b.dataset.id);
+    geriBildir("kotu", "✗ " + kacis(x.ad) + " değil. " + kacis(x.ad) + ": " + kacis(x.akim) + ". Tekrar dene!");
+  }
+}
+
+// ---------- 2. Salon: Görüş Eşleştirme ----------
+function eslesAdim() {
+  const grup = liste[adim], alan = $("#alan"); alan.innerHTML = ""; seciliSol = null; seciliSag = null; eslesen = 0;
+  const ust = el("div", "ipucu-satir"); ust.appendChild(el("span", "", "Grup " + (adim + 1) + "/" + liste.length + " · 5 eşleştirme")); alan.appendChild(ust);
+  const kap = el("div", "eslestir"); kap.id = "eslestir";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "cizgi"); kap.appendChild(svg);
+  const sol = el("div", "sol-ogeler"), sag = el("div", "sag-ogeler");
+  grup.forEach(f => { const b = el("button", "ogeler-b"); b.type = "button"; b.dataset.id = f.id; const m = el("span", "mini", f.simge); m.style.background = arkaplan(f.renk); b.appendChild(m); b.appendChild(el("span", "", f.ad)); b.addEventListener("click", () => solSec(b)); sol.appendChild(b); });
+  karistir(grup).forEach(f => { const b = el("button", "ogeler-b", f.akim); b.type = "button"; b.dataset.id = f.id; b.addEventListener("click", () => sagSec(b)); sag.appendChild(b); });
+  kap.appendChild(sol); kap.appendChild(sag); alan.appendChild(kap);
+  geriBos("Bir filozof seç, sonra onun görüşüne ya da akımına dokun.");
+}
+function solSec(b) { if (kilit || b.classList.contains("tamam")) return; document.querySelectorAll(".sol-ogeler .ogeler-b").forEach(x => x.classList.remove("secili")); seciliSol = b; b.classList.add("secili"); SES.tik(); if (seciliSag) eslesKontrol(); }
+function sagSec(b) { if (kilit || b.classList.contains("tamam")) return; document.querySelectorAll(".sag-ogeler .ogeler-b").forEach(x => x.classList.remove("secili")); seciliSag = b; b.classList.add("secili"); SES.tik(); if (seciliSol) eslesKontrol(); }
+function cizgi(a, b, renk) {
+  const kap = $("#eslestir"), r = kap.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  l.setAttribute("x1", ra.right - r.left); l.setAttribute("y1", ra.top + ra.height / 2 - r.top); l.setAttribute("x2", rb.left - r.left); l.setAttribute("y2", rb.top + rb.height / 2 - r.top);
+  l.setAttribute("stroke", renk); l.setAttribute("stroke-width", "4"); l.setAttribute("stroke-linecap", "round");
+  kap.querySelector("svg").appendChild(l); return l;
+}
+function eslesKontrol() {
+  const a = seciliSol, b = seciliSag; seciliSol = null; seciliSag = null;
+  a.classList.remove("secili"); b.classList.remove("secili");
+  const f = F(a.dataset.id);
+  if (a.dataset.id === b.dataset.id) {
+    SES.dogru(); puan += 8; puanYaz(); a.classList.add("tamam"); b.classList.add("tamam"); cizgi(a, b, "#5fd38a"); eslesen++;
+    geriBildir("iyi", "✓ <b>" + kacis(f.ad) + "</b> ↔ " + kacis(f.akim) + ": " + kacis(f.ozet));
+    if (eslesen === 5) { kilit = true; adim++; setTimeout(adimGoster, 2400); }
+  } else {
+    yanlisSay(); a.classList.add("sall"); b.classList.add("sall"); setTimeout(() => { a.classList.remove("sall"); b.classList.remove("sall"); }, 450);
+    const l = cizgi(a, b, "#ff8a7a"); setTimeout(() => l.remove(), 600);
+    geriBildir("kotu", "✗ “" + kacis(b.textContent) + "” ile " + kacis(f.ad) + " eşleşmiyor. Tekrar dene!");
+  }
+}
+
+// ---------- 3. Salon: Zaman Tüneli ----------
+function tunelKur() {
+  const alan = $("#alan");
+  const yer = el("div", "tunel-kart"); yer.id = "tunelKart"; alan.appendChild(yer);
+  alan.appendChild(el("div", "tunel-cizgi"));
+  const cg = el("div", "caglar");
+  CAGLAR.forEach((c, i) => { const b = el("button", "cag"); b.type = "button"; b.dataset.i = i; b.appendChild(el("span", "", c.simge)); b.appendChild(el("b", "", c.ad)); b.appendChild(el("small", "", c.alt)); b.appendChild(el("div", "yerlesen")); b.addEventListener("click", () => cagSec(b)); cg.appendChild(b); });
+  alan.appendChild(cg);
+}
+function tunelAdim() {
+  const f = liste[adim], yer = $("#tunelKart"); yer.innerHTML = ""; yer.appendChild(amblem(f));
+  const a = yer.querySelector(".amblem .donem"); a.textContent = f.yer;
+  geriBos(f.ad + " hangi dönemde yaşadı? (Kartta yaşadığı yer yazıyor.)");
+}
+function cagSec(b) {
+  if (durum !== "oyun" || kilit || salon !== 2) return;
+  const f = liste[adim], i = +b.dataset.i;
+  if (i === f.cag) {
+    kilit = true; SES.dogru(); puan += 8; puanYaz(); b.classList.add("iyi"); setTimeout(() => b.classList.remove("iyi"), 700);
+    b.querySelector(".yerlesen").appendChild(el("span", "", f.simge));
+    geriBildir("iyi", "✓ <b>" + kacis(f.ad) + "</b> · " + kacis(f.donem) + " · " + kacis(CAGLAR[i].ad));
+    adim++; setTimeout(adimGoster, 1500);
+  } else {
+    yanlisSay(); b.classList.remove("kotu"); void b.offsetWidth; b.classList.add("kotu"); setTimeout(() => b.classList.remove("kotu"), 500);
+    geriBildir("kotu", "✗ " + kacis(f.ad) + " " + kacis(CAGLAR[i].ad) + " düşünürü değil. İpucu: " + kacis(f.yer) + ", " + kacis(f.alan) + ".");
+  }
+}
+
+// ---------- Salon sonu / sonuç ----------
+function salonBitti() {
+  durum = "bekle"; SES.bitti(); $("#ilerleme").style.width = "100%";
+  const s = SALONLAR[salon], son = salon === SALONLAR.length - 1;
+  pencereAc('<div class="ust-yazi">SALON TAMAMLANDI 🎉</div><h3></h3><p></p><ul id="ozet"></ul><button class="btn btn-ana" type="button" id="devam"></button>');
+  $("#pencere h3").textContent = (salon + 1) + ". Salon: " + s.ad;
+  $("#pencere p").textContent = (salonHata === 0 ? "Hiç hata yapmadın, mükemmel! " : salonHata + " hata yaptın. ") + (salon === 0 ? "Albümünde " + toplanan.size + " filozof kartı var." : "");
+  const ul = $("#ozet");
+  const gosterilen = salon === 1 ? liste.flat() : liste;
+  gosterilen.slice(0, 10).forEach(f => { const li = el("li"); li.innerHTML = "<b>" + kacis(f.simge + " " + f.ad) + ":</b> "; li.appendChild(document.createTextNode(f.ozet)); ul.appendChild(li); });
+  $("#devam").textContent = son ? "Albümü ve Sonucu Gör 🏆" : "Sonraki Salon ▶";
+  $("#devam").addEventListener("click", () => { pencereKapat(); if (son) bitir(); else salonBasla(salon + 1); });
+}
+function bitir() {
+  const yildiz = hata <= 3 ? 3 : hata <= 8 ? 2 : 1;
+  const y = $("#yildizlar"); y.innerHTML = ""; for (let i = 0; i < 3; i++) y.appendChild(el("span", i < yildiz ? "" : "bos", "★"));
+  $("#sonBaslik").textContent = yildiz === 3 ? "Harika! Gerçek bir filozof dostusun! 🏆" : yildiz === 2 ? "Çok iyi, aferin! 👏" : "Güzel başlangıç, tekrar dene! 💪";
+  $("#sonPuan").textContent = puan; $("#sonHata").textContent = hata; $("#sonKart").textContent = toplanan.size + "/" + FILOZOFLAR.length;
+  const al = $("#album"); al.innerHTML = "";
+  [...FILOZOFLAR].sort((a, b) => (toplanan.has(b.id) - toplanan.has(a.id)) || (a.cag - b.cag)).forEach(f => {
+    const k = el("div", "kart" + (toplanan.has(f.id) ? "" : " kilit"));
+    const s = el("div", "simge", f.simge); s.style.background = arkaplan(f.renk); k.appendChild(s);
+    const m = el("div"); m.appendChild(el("b", "", f.ad)); m.appendChild(el("em", "", f.donem + " · " + f.akim)); m.appendChild(el("small", "", toplanan.has(f.id) ? f.ozet : "Bu kartı açmak için 1. salonda bu filozofu bul.")); k.appendChild(m);
+    al.appendChild(k);
+  });
+  ekranGoster("sonuc"); $("#yeniden").focus();
+}
+function basla() { puan = 0; hata = 0; toplanan = new Set(); puanYaz(); ekranGoster("oyun"); salonBasla(0); }
+
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif") || !$("#katman").hidden) return;
+  const n = parseInt(e.key, 10);
+  if (salon === 0 && n >= 1 && n <= 4) { const b = document.querySelectorAll(".secenek")[n - 1]; if (b && !b.disabled) { e.preventDefault(); kimSec(b); } }
+  if (salon === 2 && n >= 1 && n <= 4) { e.preventDefault(); cagSec(document.querySelectorAll(".cag")[n - 1]); }
+});
+window.addEventListener("resize", () => {
+  // Pencere boyutu değişince eşleştirme çizgilerini yeniden çiz
+  const kap = $("#eslestir"); if (!kap) return; const svg = kap.querySelector("svg"); svg.innerHTML = "";
+  document.querySelectorAll(".sol-ogeler .ogeler-b.tamam").forEach(a => { const b = document.querySelector('.sag-ogeler .ogeler-b[data-id="' + a.dataset.id + '"]'); if (b) cizgi(a, b, "#5fd38a"); });
+});
+$("#sesBtn").addEventListener("click", () => { sesAcik = !sesAcik; $("#sesBtn").textContent = sesAcik ? "🔊" : "🔇"; });
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>
