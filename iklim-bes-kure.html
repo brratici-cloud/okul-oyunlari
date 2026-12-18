@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beş Küre Görevi</title>
+<style>
+  :root { --yesil:#164838; --yesil2:#1f5e4a; --altin:#d6ac52; --krem:#faf4e4; --metin:#1d2b26; --kirmizi:#b3412f; --gri:#6b7a74; --uzay:#0f2742; --uzay2:#173a5e; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--krem); color: var(--metin); display: flex; justify-content: center; padding: 12px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+  .kart-ana { width: 100%; max-width: 760px; background: #fff; border-radius: 18px; box-shadow: 0 8px 30px rgba(22,72,56,.15); overflow: hidden; align-self: flex-start; }
+  .ust { background: linear-gradient(90deg, #164838, #1f6b52); color: var(--krem); padding: 12px 18px; border-bottom: 4px solid var(--altin); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ust h1 { font-size: 19px; margin: 0; }
+  .ust .konu { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .ust-sag { display: flex; gap: 8px; align-items: center; }
+  .rozet { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ses { background: rgba(255,255,255,.12); border: 1px solid rgba(214,172,82,.7); color: var(--krem); border-radius: 999px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+  .govde { padding: 14px 16px 16px; }
+  .ekran { display: none; } .ekran.aktif { display: block; }
+  .giris { text-align: center; }
+  .giris h2 { color: var(--yesil); font-size: 25px; margin: 6px 0 4px; }
+  .giris p { color: var(--gri); margin: 0 0 12px; }
+  .kureler-sira { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .kureler-sira div { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; color: var(--yesil); }
+  .kureler-sira svg { width: 56px; height: 56px; }
+  .kurallar { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 540px; text-align: left; display: grid; gap: 7px; }
+  .kurallar li { background: var(--krem); border-left: 4px solid var(--altin); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; }
+  .turlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 14px; }
+  .turlar span { font-size: 13.5px; font-weight: 700; border-radius: 999px; padding: 6px 13px; color: #fff; }
+  .not { font-size: 12.5px; color: var(--gri); font-style: italic; margin: 0 0 14px !important; }
+  .btn { font: inherit; font-weight: 800; font-size: 16px; border: none; border-radius: 12px; padding: 12px 26px; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+  .btn-ana { background: var(--yesil); color: var(--krem); box-shadow: 0 4px 0 #0c2f24; } .btn-ana:hover { background: var(--yesil2); }
+  .btn-ana:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c2f24; }
+  .btn-kucuk { font: inherit; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 8px 16px; cursor: pointer; background: #fff; color: var(--yesil); border: 2px solid var(--altin); }
+  .btn-kucuk:disabled { opacity: .45; cursor: default; }
+  .ust-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tur-ad { font-size: 13px; font-weight: 800; color: #fff; border-radius: 999px; padding: 5px 12px; }
+  .ilerleme { flex: 1; min-width: 120px; height: 10px; background: #efe7cf; border-radius: 999px; overflow: hidden; }
+  .ilerleme div { height: 100%; width: 0; background: var(--altin); transition: width .3s; }
+  .hata-say { font-size: 13.5px; font-weight: 700; color: var(--gri); white-space: nowrap; }
+  .gorev { position: relative; background: linear-gradient(180deg, #fffaf0, #faf4e4); border: 2px solid var(--altin); border-radius: 14px; padding: 12px 16px 10px; min-height: 74px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .gorev .etiket { position: absolute; top: -11px; left: 14px; background: var(--yesil); color: var(--krem); font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+  .gorev .ana { font-size: 18px; font-weight: 700; color: var(--yesil); line-height: 1.4; }
+  .uzay { position: relative; margin-top: 10px; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #1d4a75 0%, #0f2742 60%, #0a1b30 100%); color: #fff; }
+  .uzay::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 12%, #fff, transparent), radial-gradient(1px 1px at 78% 40%, #fff, transparent), radial-gradient(1.5px 1.5px at 88% 82%, #fff, transparent), radial-gradient(1px 1px at 42% 88%, #fff, transparent), radial-gradient(1px 1px at 66% 62%, #cfe8ff, transparent), radial-gradient(1.5px 1.5px at 8% 60%, #cfe8ff, transparent); opacity: .8; pointer-events: none; }
+  /* 1. aşama: ipucu kartı */
+  .dosya { position: relative; margin: 14px auto 0; max-width: 560px; padding: 0 14px 14px; }
+  .ipuclari { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; min-height: 120px; align-content: start; }
+  .ipuclari li { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 9px 12px 9px 44px; position: relative; font-size: 15px; line-height: 1.4; animation: belir .35s ease-out; }
+  .ipuclari li b { position: absolute; left: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--altin); color: #3d2c08; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  @keyframes belir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .puan-durum { text-align: center; font-size: 13px; color: #cfe2f5; margin: 10px 0 8px; font-weight: 600; }
+  .secenekler { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .kure-btn { font: inherit; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.3); border-radius: 14px; padding: 8px 4px 6px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .15s, background .15s; }
+  .kure-btn:hover:not(:disabled) { transform: translateY(-2px); background: rgba(255,255,255,.16); }
+  .kure-btn svg { width: 54px; height: 54px; }
+  .kure-btn b { font-size: 13.5px; } .kure-btn small { font-size: 11px; opacity: .8; }
+  .kure-btn:disabled { opacity: .3; cursor: default; }
+  .kure-btn.dogru { border-color: #5fd38a; background: rgba(95,211,138,.25); opacity: 1; }
+  .kure-btn.sall { animation: sall .4s; border-color: #ff8a7a; }
+  @keyframes sall { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .alt-satir { display: flex; justify-content: center; margin-top: 10px; }
+  /* 2. ve 3. aşama: SVG */
+  .uzay svg.ana-svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; position: relative; }
+  .kure-g { cursor: pointer; }
+  .kure-g .halka { fill: none; stroke: transparent; stroke-width: 5; }
+  .kure-g.secili .halka { stroke: var(--altin); }
+  .kure-g:hover .halka { stroke: rgba(214,172,82,.6); }
+  .kure-g.sall { animation: sall .4s; transform-box: fill-box; transform-origin: center; }
+  .katman-g { cursor: pointer; }
+  .katman-g:hover rect.zemin { filter: brightness(1.15); }
+  .katman-g.dogru rect.zemin { stroke: #5fd38a; stroke-width: 4; }
+  .katman-g.yanlis rect.zemin { stroke: #ff8a7a; stroke-width: 4; }
+  .geri { min-height: 48px; margin-top: 8px; border-radius: 12px; padding: 8px 14px; font-weight: 600; font-size: 14.5px; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .geri.bos { background: transparent; color: var(--gri); font-size: 13.5px; }
+  .geri.iyi { background: #e3f3e9; color: #1f5e3b; border: 2px solid #2e8b57; }
+  .geri.kotu { background: #fbe9e6; color: #8a2f21; border: 2px solid var(--kirmizi); }
+  .katman { position: absolute; inset: -6px; background: rgba(15,39,66,.86); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 5; border-radius: 14px; }
+  .pencere { background: #fff; border-radius: 16px; padding: 16px 18px; width: 100%; max-width: 500px; max-height: 100%; overflow: auto; text-align: center; border: 3px solid var(--altin); }
+  .pencere .ust-yazi { font-size: 12px; font-weight: 800; color: #a8802f; letter-spacing: .6px; }
+  .pencere h3 { margin: 4px 0 8px; color: var(--yesil); font-size: 21px; }
+  .pencere p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; }
+  .pencere ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 5px; text-align: left; }
+  .pencere li { background: var(--krem); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; line-height: 1.35; }
+  .pencere li b { color: var(--yesil); }
+  .sarici { position: relative; }
+  .ipucu { text-align: center; font-size: 12.5px; color: var(--gri); margin-top: 8px; }
+  .sonuc { text-align: center; }
+  .sonuc h2 { color: var(--yesil); margin: 4px 0 6px; font-size: 24px; }
+  .yildiz { font-size: 46px; letter-spacing: 8px; color: var(--altin); line-height: 1.1; }
+  .yildiz .bos { color: #e6dcc3; }
+  .istat { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .istat div { background: var(--krem); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+  .istat b { display: block; font-size: 22px; color: var(--yesil); }
+  .istat span { font-size: 12.5px; color: var(--gri); }
+  .ozet-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-width: 680px; margin: 0 auto 16px; text-align: left; }
+  .ozet-kart > div { background: var(--krem); border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: flex-start; }
+  .ozet-kart svg { width: 42px; height: 42px; flex: none; }
+  .ozet-kart b { color: var(--yesil); display: block; font-size: 14px; }
+  .ozet-kart small { color: var(--metin); font-size: 12.5px; line-height: 1.35; display: block; }
+  .imza { text-align: center; font-size: 12px; color: var(--gri); padding: 0 16px 14px; }
+  @media (max-width: 560px) {
+    body { padding: 4px; } .govde { padding: 10px; } .ust h1 { font-size: 16.5px; }
+    .secenekler { grid-template-columns: repeat(3, 1fr); }
+    .kure-btn svg { width: 46px; height: 46px; }
+    .gorev .ana { font-size: 16px; }
+    .ipuclari li { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="kart-ana">
+  <header class="ust">
+    <div><h1 id="baslik">Beş Küre Görevi</h1><div class="konu" id="konu"></div></div>
+    <div class="ust-sag"><div class="rozet" id="rozet">⭐ 0</div><button class="ses" id="sesBtn" type="button" aria-label="Sesi aç/kapat">🔊</button></div>
+  </header>
+  <div class="govde">
+    <section class="ekran aktif giris" id="giris">
+      <div class="kureler-sira" id="girisKureler"></div>
+      <h2>Beş Küre Görevi</h2>
+      <p id="girisYazi"></p>
+      <div class="turlar" id="turListe"></div>
+      <ul class="kurallar" id="kurallar"></ul>
+      <p class="not" id="not"></p>
+      <button class="btn btn-ana" id="basla" type="button">Göreve Başla 🚀</button>
+    </section>
+
+    <section class="ekran" id="oyun">
+      <div class="ust-bar">
+        <span class="tur-ad" id="turAd">1. Aşama</span>
+        <div class="ilerleme"><div id="ilerleme"></div></div>
+        <span class="hata-say" id="hataSay">Hata: 0</span>
+      </div>
+      <div class="sarici">
+        <div class="gorev"><span class="etiket" id="gorevEtiket">Görev</span><div class="ana" id="gorevYazi"></div></div>
+        <div class="uzay" id="alan"></div>
+        <div class="geri bos" id="geri"></div>
+        <div class="katman" id="katman" hidden><div class="pencere" id="pencere"></div></div>
+      </div>
+      <div class="ipucu" id="ipucu"></div>
+    </section>
+
+    <section class="ekran sonuc" id="sonuc">
+      <div class="yildiz" id="yildizlar"></div>
+      <h2 id="sonBaslik">Tebrikler!</h2>
+      <div class="istat">
+        <div><b id="sonPuan">0</b><span>Puan</span></div>
+        <div><b id="sonHata">0</b><span>Hata</span></div>
+      </div>
+      <p style="color:var(--gri);margin:0 0 8px;font-weight:700">İklim sisteminin beş bileşeni</p>
+      <div class="ozet-kart" id="ozetKart"></div>
+      <button class="btn btn-ana" id="yeniden" type="button">Tekrar Oyna</button>
+    </section>
+  </div>
+  <div class="imza">Yunus Emre Kız Anadolu İmam Hatip Lisesi</div>
+</main>
+
+<script>
+// =====================================================================
+//  İÇERİĞİ BURADAN DÜZENLEYEBİLİRSİNİZ
+//  Kaynak: MEB 9. Sınıf Coğrafya Ders Kitabı, 3. Ünite, 3.1.2. İklim Sistemi
+//  "A) İklim Sisteminin Bileşenleri" ve "Atmosferin Katmanları"
+// =====================================================================
+const AYARLAR = {
+  baslik: "Beş Küre Görevi",
+  konu: "Lise 9. Sınıf • Coğrafya • İklim Sisteminin Bileşenleri",
+  not: "Bilgiler, 9. sınıf Coğrafya ders kitabının “İklim Sistemi” bölümünden alınmıştır."
+};
+
+const KURELER = {
+  atmosfer:  { ad: "Atmosfer",  diger: "Hava Küre",   ozet: "En dinamik ve değişken bileşen. Isıyı, nemi ve bulutları taşır; Dünya’nın enerji dengesini düzenler." },
+  hidrosfer: { ad: "Hidrosfer", diger: "Su Küre",     ozet: "Güneş enerjisini en fazla depolayan bileşen. Okyanus akıntılarıyla Ekvator ile kutuplar arasında enerji taşır." },
+  litosfer:  { ad: "Litosfer",  diger: "Taş Küre",    ozet: "Etkisi çok uzun sürede ortaya çıkar. Levha hareketleri, volkanlar ve yer şekilleri rüzgârı ve yağışı etkiler." },
+  kriyosfer: { ad: "Kriyosfer", diger: "Buzul Küre",  ozet: "Kar ve buz örtüsü. Yüksek albedosuyla Güneş ışınımını yansıtır; erimesi deniz seviyesini yükseltir." },
+  biyosfer:  { ad: "Biyosfer",  diger: "Canlı Küre",  ozet: "Canlılar sera gazlarının alımı ve salımını etkiler; bitkiler karbondioksit depolar." }
+};
+
+// 1. AŞAMA: Zordan kolaya ipuçları. Oyuncu ne kadar az ipucuyla bilirse o kadar çok puan alır.
+const IPUCLARI = {
+  hidrosfer: ["Güneş’ten aldığı enerjiyi diğer bileşenlere göre en fazla depolayabilen bileşenim.",
+              "Depoladığım enerjiyi atmosfere yavaş yavaş vererek sıcaklığın hızla yükselmesini ya da düşmesini engellerim.",
+              "Akıntılarımla Ekvator ile kutuplar arasında enerji taşırım.",
+              "Okyanuslar, denizler, göller ve akarsular benim parçamdır."],
+  litosfer:  ["İklim sistemi üzerindeki etkim, diğer bileşenlere göre çok daha uzun zamanda gerçekleşir.",
+              "Levha hareketleriyle milyonlarca yılda okyanus havzalarını ve karaların dağılışını değiştiririm.",
+              "Yer şekillerimin uzanış doğrultusu, rüzgârların yönünü ve yağışın nereye düşeceğini belirler.",
+              "Bana taş küre de denir; şiddetli volkanik patlamalar benden kaynaklanır."],
+  kriyosfer: ["Albedom yüksektir; Güneş ışınımının büyük bölümünü uzaya geri yansıtırım.",
+              "Erimem, deniz seviyesinin yükselmesine neden olur.",
+              "Permafrost (donmuş topraklar) benim parçamdır; çözülürsem karbondioksit ve metan salınır.",
+              "Kar ve buz örtüsünden oluşurum; bana buzul küre de denir."],
+  atmosfer:  ["İklimin beş bileşeni içinde en dinamik ve en değişken olanıyım.",
+              "Isıyı, nemi ve bulutları gezegen yüzeyi boyunca taşırım.",
+              "İçimdeki sera gazları, kızılötesi ısı enerjisinin uzaya kaçışını engeller.",
+              "Bana hava küre de denir; troposfer ve stratosfer benim katmanlarımdır."],
+  biyosfer:  ["Sera gazlarının alımı ve salımı üzerinde büyük etkim vardır.",
+              "Bitkilerim önemli miktarda karbondioksit depolar; karbon döngüsünde etkiliyim.",
+              "Bitki örtümün yüksekliği ve yoğunluğu, rüzgârın hızını ve yönünü etkiler.",
+              "Bana canlı küre de denir; insanlar, hayvanlar ve bitkiler benim parçamdır."]
+};
+
+// 2. AŞAMA: Hangi iki bileşen etkileşiyor?
+const ETKILESIMLER = [
+  { metin: "Okyanuslardan buharlaşan sular su buharı olarak yükselir; yoğuşunca yağış oluşur.", cift: ["hidrosfer", "atmosfer"] },
+  { metin: "Büyük rüzgâr sistemleri, okyanus yüzeyindeki suları harekete geçirerek akıntılar oluşturur.", cift: ["atmosfer", "hidrosfer"] },
+  { metin: "Şiddetli bir volkanik patlama, havanın bileşimini kısa bir süre için değiştirir.", cift: ["litosfer", "atmosfer"] },
+  { metin: "Levha hareketleri, milyonlarca yılda okyanus havzalarının şeklini ve derinliğini değiştirir.", cift: ["litosfer", "hidrosfer"] },
+  { metin: "Buzulların erimesi, deniz seviyesinin yükselmesine neden olur.", cift: ["kriyosfer", "hidrosfer"] },
+  { metin: "Permafrost çözüldükçe havaya karbondioksit ve metan gazı salınır.", cift: ["kriyosfer", "atmosfer"] },
+  { metin: "Ormanlar, havadaki karbondioksidin önemli bir kısmını depolar.", cift: ["biyosfer", "atmosfer"] },
+  { metin: "Sıradağların uzanış doğrultusu, rüzgârların yönünü ve yağışın düştüğü yeri belirler.", cift: ["litosfer", "atmosfer"] }
+];
+
+// 3. AŞAMA: Atmosferin katmanları (yerden uzaya doğru)
+const KATMANLAR = ["Troposfer", "Stratosfer", "Mezosfer", "Termosfer", "Ekzosfer"];
+const KATMAN_BILGI = [
+  { metin: "Rüzgâr, bulut, sis ve yağmur gibi hava olayları bu katmanda oluşur.", k: 0 },
+  { metin: "Su buharının tamamına yakını bu katmanda bulunur; yukarı çıkıldıkça sıcaklık düşer.", k: 0 },
+  { metin: "Zararlı morötesi ışınları süzen ozon tabakası bu katmanda yer alır.", k: 1 },
+  { metin: "Hava akışı daha az çalkantılı olduğu için jet uçakları bu katmanda yol alır.", k: 1 },
+  { metin: "Uzaydan gelen gök taşlarının büyük çoğunluğu bu katmanda parçalanıp toz hâline gelir.", k: 2 },
+  { metin: "Kutup ışıkları bu katmanda oluşur.", k: 3 },
+  { metin: "İyonlaşma sayesinde iletişim bu katmanda sağlanır.", k: 3 },
+  { metin: "Yer çekimi azaldığı için bazı gaz molekülleri buradan uzaya kaçar.", k: 4 }
+];
+
+const ASAMALAR = [
+  { ad: "Küreyi Tanı", renk: "#2f8fd0", aciklama: "Gizli bir küre kendini anlatıyor. İpuçlarını oku ve hangi bileşen olduğunu bul. Ne kadar az ipucuyla bilirsen o kadar çok puan kazanırsın!" },
+  { ad: "Etkileşimi Bağla", renk: "#22a877", aciklama: "İklim sisteminin bileşenleri birbirini etkiler. Olayı oku, birbirini etkileyen iki küreye sırayla dokunarak aralarına bağ kur." },
+  { ad: "Atmosfer Yolculuğu", renk: "#8c6ee6", aciklama: "Atmosfer, iklim sisteminin en dinamik bileşenidir. Bilgiyi oku ve roketini doğru katmana gönder." }
+];
+// =====================================================================
+//  Bu çizginin altındaki kodu değiştirmenize gerek yok.
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const SIRA = ["atmosfer", "hidrosfer", "litosfer", "kriyosfer", "biyosfer"];
+let asama = 0, adim = 0, liste = [], puan = 0, hata = 0, asamaHata = 0, durum = "bekle", kilit = false, acikIpucu = 0, secili = null;
+
+function karistir(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ekranGoster(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === id)); }
+function el(etiket, sinif, metin) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; }
+function svgEl(etiket, ozellik) { const e = document.createElementNS(NS, etiket); for (const k in ozellik) e.setAttribute(k, ozellik[k]); return e; }
+
+// ---------- Küre çizimleri (100x100) ----------
+const CIZIM = {
+  atmosfer: '<circle cx="50" cy="50" r="46" fill="#7cc7f2"/><circle cx="50" cy="50" r="46" fill="url(#p)" opacity="0"/><g fill="#fff"><circle cx="34" cy="44" r="11"/><circle cx="48" cy="38" r="14"/><circle cx="62" cy="45" r="10"/><rect x="24" y="44" width="48" height="11" rx="5"/></g><path d="M22 66 q14-6 28 0 t28 0 M30 76 q12-5 24 0 t22 0" stroke="#e8f6ff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  hidrosfer: '<circle cx="50" cy="50" r="46" fill="#1f6fc2"/><path d="M8 46 q10-8 21 0 t21 0 t21 0 t21 0 v8 q-10 8-21 0 t-21 0 t-21 0 t-21 0z" fill="#4fa3ec"/><path d="M10 66 q10-7 20 0 t20 0 t20 0 t20 0" stroke="#9fd2ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 14 q12 16 0 26 q-12-10 0-26z" fill="#bfe3ff"/>',
+  litosfer:  '<circle cx="50" cy="50" r="46" fill="#c98a4b"/><path d="M8 66 l20-26 12 14 14-26 20 26 8-8 10 20 a46 46 0 0 1-84 0z" fill="#8a5a2b"/><path d="M48 28 l6 0 l8 14 h-22z" fill="#e85d3b"/><path d="M51 28 q-4-8 2-14 M55 26 q4-8 0-12" stroke="#9aa7b4" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 40 l5 6 4-2 z" fill="#f4f4f4"/>',
+  kriyosfer: '<circle cx="50" cy="50" r="46" fill="#bfeefc"/><path d="M14 70 l14-22 10 8 12-24 14 20 10-8 14 26 a46 46 0 0 1-74 0z" fill="#fff"/><path d="M28 48 l10 8 12-24 14 20" stroke="#8fd7ef" stroke-width="3" fill="none"/><g stroke="#2f8fd0" stroke-width="3" stroke-linecap="round"><path d="M74 16 v20 M65 21 l18 10 M65 31 l18-10"/></g>',
+  biyosfer:  '<circle cx="50" cy="50" r="46" fill="#5cc46a"/><rect x="45" y="50" width="10" height="30" rx="3" fill="#7a5230"/><circle cx="50" cy="40" r="20" fill="#2e8b57"/><circle cx="38" cy="48" r="12" fill="#3aa865"/><circle cx="62" cy="48" r="12" fill="#3aa865"/><path d="M18 70 q8-14 20-12 q-4 12-20 12z" fill="#a6e3a1"/><circle cx="76" cy="66" r="5" fill="#ffd45c"/><path d="M72 66 l-6 -4 M80 66 l6 -4" stroke="#333" stroke-width="2"/>',
+  dunya:     '<circle cx="50" cy="50" r="46" fill="#2f8fd0"/><path d="M26 22 q14-6 18 6 q-2 10 8 12 q8 2 4 12 q-6 8-16 4 q-6-4-10 2 q-8-4-10-16 q0-14 6-20z M62 58 q10-4 16 4 q4 10-4 18 q-10 6-14-4 q-4-10 2-18z M58 18 q10 0 18 8 q-6 4-14 0z" fill="#5cc46a"/><circle cx="50" cy="50" r="46" fill="none" stroke="#bfe3ff" stroke-width="3" opacity=".6"/>'
+};
+function ikon(id, boy) { const s = svgEl("svg", { viewBox: "0 0 100 100", "aria-hidden": "true" }); if (boy) { s.setAttribute("width", boy); s.setAttribute("height", boy); } s.innerHTML = CIZIM[id]; return s; }
+
+// ---------- Sesler ----------
+let sesBaglam = null, sesAcik = true;
+function bip(f, sure = .1, tip = "triangle", seviye = .06, kayma = 0, gecikme = 0) {
+  if (!sesAcik) return;
+  try {
+    sesBaglam = sesBaglam || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = sesBaglam.currentTime + gecikme, o = sesBaglam.createOscillator(), g = sesBaglam.createGain();
+    o.type = tip; o.frequency.setValueAtTime(f, t0); if (kayma) o.frequency.linearRampToValueAtTime(Math.max(40, f + kayma), t0 + sure);
+    g.gain.setValueAtTime(seviye, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + sure);
+    o.connect(g); g.connect(sesBaglam.destination); o.start(t0); o.stop(t0 + sure + .02);
+  } catch (e) {}
+}
+const SES = {
+  dogru: () => { [659, 784, 1046].forEach((f, i) => bip(f, .12, "triangle", .07, 0, i * .07)); },
+  yanlis: () => bip(220, .3, "sawtooth", .05, -100),
+  tik: () => bip(660, .06, "triangle", .05),
+  ipucu: () => bip(520, .12, "sine", .05, 120),
+  roket: () => bip(200, .6, "sawtooth", .03, 600),
+  bitti: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => bip(f, .15, "triangle", .07, 0, i * .09)); }
+};
+
+// ---------- Ortak ----------
+function hataYaz() { $("#hataSay").textContent = "Hata: " + asamaHata; }
+function puanYaz() { $("#rozet").textContent = "⭐ " + puan; }
+function ilerle() { $("#ilerleme").style.width = (adim / liste.length * 100) + "%"; }
+function geriBos(t) { const g = $("#geri"); g.className = "geri bos"; g.textContent = t; }
+function geriBildir(tur, html) { const g = $("#geri"); g.className = "geri " + tur; g.innerHTML = "<span>" + html + "</span>"; }
+function gorevYaz(etiket, metin) { $("#gorevEtiket").textContent = etiket; $("#gorevYazi").textContent = metin; }
+function pencereAc(html) { $("#pencere").innerHTML = html; $("#katman").hidden = false; const b = $("#pencere button"); if (b) b.focus({ preventScroll: true }); }
+function pencereKapat() { $("#katman").hidden = true; }
+function yanlisSay() { SES.yanlis(); hata++; asamaHata++; hataYaz(); }
+const ad = k => KURELER[k].ad;
+
+function hazirla() {
+  document.title = AYARLAR.baslik; $("#baslik").textContent = AYARLAR.baslik; $("#konu").textContent = AYARLAR.konu; $("#not").textContent = AYARLAR.not;
+  $("#girisYazi").textContent = "İklim; atmosfer, hidrosfer, kriyosfer, litosfer ve biyosfer arasındaki ilişkilerle belirlenen bir sistemdir. Beş küreyi tanı, aralarındaki bağları kur ve atmosferin katmanlarında yolculuğa çık!";
+  SIRA.forEach(k => { const d = el("div"); d.appendChild(ikon(k)); d.appendChild(el("span", "", ad(k))); $("#girisKureler").appendChild(d); });
+  ASAMALAR.forEach((a, i) => { const s = el("span", "", (i + 1) + ". " + a.ad); s.style.background = a.renk; $("#turListe").appendChild(s); });
+  ["🕵️ 1. aşamada gizli küreyi ipuçlarından bulursun: az ipucu = çok puan.",
+   "🔗 2. aşamada birbirini etkileyen iki küreyi birbirine bağlarsın.",
+   "🚀 3. aşamada roketini bilgiye uygun atmosfer katmanına gönderirsin.",
+   "⭐ Hata yapmadan bitirirsen üç yıldız kazanırsın."].forEach(t => $("#kurallar").appendChild(el("li", "", t)));
+}
+
+function asamaBasla(n) {
+  asama = n; adim = 0; asamaHata = 0; hataYaz();
+  const a = ASAMALAR[n];
+  $("#turAd").textContent = (n + 1) + ". Aşama · " + a.ad; $("#turAd").style.background = a.renk;
+  $("#alan").innerHTML = ""; gorevYaz("", ""); geriBos("");
+  if (n === 0) { liste = karistir(SIRA); ipucuKur(); $("#ipucu").textContent = "Doğru küreye dokun · Emin değilsen yeni ipucu aç"; }
+  else if (n === 1) { liste = karistir(ETKILESIMLER).slice(0, 7); baglaKur(); $("#ipucu").textContent = "Önce bir küreye, sonra ikinci küreye dokun"; }
+  else { liste = karistir(KATMAN_BILGI); katmanKur(); $("#ipucu").textContent = "Doğru katmana dokun"; }
+  ilerle();
+  pencereAc('<div class="ust-yazi">' + (n + 1) + '. AŞAMA / ' + ASAMALAR.length + '</div><h3></h3><p></p><button class="btn btn-ana" type="button" id="asamaBasla">Başla ▶</button>');
+  $("#pencere h3").textContent = a.ad; $("#pencere p").textContent = a.aciklama;
+  $("#asamaBasla").addEventListener("click", () => { pencereKapat(); durum = "oyun"; adimGoster(); });
+}
+
+function adimGoster() {
+  ilerle(); kilit = false;
+  if (adim >= liste.length) { asamaBitti(); return; }
+  if (asama === 0) ipucuAdim();
+  else if (asama === 1) baglaAdim();
+  else katmanAdim();
+}
+
+// ---------- 1. Aşama: Küreyi Tanı ----------
+function ipucuKur() {
+  const alan = $("#alan"), d = el("div", "dosya");
+  d.innerHTML = '<div class="puan-durum" id="puanDurum"></div><ul class="ipuclari" id="ipuclari"></ul><div class="alt-satir"><button class="btn-kucuk" id="yeniIpucu" type="button">💡 Yeni ipucu aç</button></div><div style="height:10px"></div><div class="secenekler" id="secenekler"></div>';
+  alan.appendChild(d);
+  SIRA.forEach(k => {
+    const b = el("button", "kure-btn"); b.type = "button"; b.dataset.k = k;
+    b.appendChild(ikon(k)); b.appendChild(el("b", "", ad(k))); b.appendChild(el("small", "", KURELER[k].diger));
+    b.addEventListener("click", () => tahmin(b)); $("#secenekler").appendChild(b);
+  });
+  $("#yeniIpucu").addEventListener("click", () => { if (!kilit && acikIpucu < 4) { SES.ipucu(); ipucuAc(); } });
+}
+const IPUCU_PUAN = [40, 30, 20, 10];
+function ipucuAdim() {
+  gorevYaz("Gizli küre", "Ben hangi bileşenim?");
+  $("#ipuclari").innerHTML = ""; acikIpucu = 0;
+  document.querySelectorAll(".kure-btn").forEach(b => { b.disabled = false; b.classList.remove("dogru", "sall"); });
+  ipucuAc();
+  geriBos("İpucunu oku ve aşağıdan küreyi seç");
+}
+function ipucuAc() {
+  const k = liste[adim], li = el("li"); li.appendChild(el("b", "", String(acikIpucu + 1))); li.appendChild(document.createTextNode(IPUCLARI[k][acikIpucu]));
+  $("#ipuclari").appendChild(li); acikIpucu++;
+  $("#puanDurum").textContent = "Şimdi bilirsen: +" + IPUCU_PUAN[acikIpucu - 1] + " puan · Açık ipucu: " + acikIpucu + "/4";
+  $("#yeniIpucu").disabled = acikIpucu >= 4;
+}
+function tahmin(b) {
+  if (durum !== "oyun" || kilit || asama !== 0) return;
+  const k = liste[adim];
+  if (b.dataset.k === k) {
+    kilit = true; SES.dogru(); puan += IPUCU_PUAN[acikIpucu - 1]; puanYaz();
+    b.classList.add("dogru");
+    document.querySelectorAll(".kure-btn").forEach(x => { if (x !== b) x.disabled = true; });
+    geriBildir("iyi", "✓ Bildin! <b>" + ad(k) + " (" + KURELER[k].diger + ")</b>: " + KURELER[k].ozet);
+    adim++; setTimeout(adimGoster, 2600);
+  } else {
+    yanlisSay(); b.disabled = true; b.classList.add("sall");
+    geriBildir("kotu", "✗ " + ad(b.dataset.k) + " değil. " + (acikIpucu < 4 ? "Yeni bir ipucu açıldı." : "Kalan kürelerden birini seç."));
+    if (acikIpucu < 4) ipucuAc();
+  }
+}
+
+// ---------- 2. Aşama: Etkileşimi Bağla ----------
+const KONUM = {};
+function baglaKur() {
+  const s = svgEl("svg", { viewBox: "0 0 600 400", class: "ana-svg" });
+  const cx = 300, cy = 205, R = 150;
+  const cizgiler = svgEl("g", { id: "cizgiler" }); s.appendChild(cizgiler);
+  const dunya = svgEl("g", { transform: "translate(" + (cx - 48) + " " + (cy - 48) + ") scale(.96)", opacity: ".95" }); dunya.innerHTML = CIZIM.dunya; s.appendChild(dunya);
+  s.appendChild(svgEl("circle", { cx, cy, r: R, fill: "none", stroke: "rgba(255,255,255,.15)", "stroke-dasharray": "6 8" }));
+  SIRA.forEach((k, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / 5, x = cx + R * Math.cos(a) * 1.25, y = cy + R * Math.sin(a) * .98;
+    KONUM[k] = { x, y };
+    const g = svgEl("g", { class: "kure-g", "data-k": k });
+    const ic = svgEl("g", { transform: "translate(" + (x - 40) + " " + (y - 40) + ") scale(.8)" }); ic.innerHTML = CIZIM[k];
+    g.appendChild(svgEl("circle", { cx: x, cy: y, r: 46, class: "halka" }));
+    g.appendChild(ic);
+    const t = svgEl("text", { x, y: y + 62, "text-anchor": "middle", fill: "#fff", "font-size": "20", "font-weight": "700" }); t.textContent = ad(k); g.appendChild(t);
+    g.appendChild(svgEl("circle", { cx: x, cy: y + 8, r: 58, fill: "#000", "fill-opacity": "0" }));
+    g.addEventListener("pointerdown", e => { e.preventDefault(); kureSec(g); });
+    s.appendChild(g);
+  });
+  $("#alan").appendChild(s);
+}
+function baglaAdim() {
+  gorevYaz("Olay " + (adim + 1) + "/" + liste.length, liste[adim].metin);
+  secili = null; document.querySelectorAll(".kure-g").forEach(g => g.classList.remove("secili"));
+  geriBos("Bu olayda hangi iki küre birbirini etkiliyor? İki küreye sırayla dokun.");
+}
+function cizgiCiz(a, b, renk, kalici) {
+  const p = KONUM[a], q = KONUM[b];
+  const c = svgEl("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: renk, "stroke-width": 7, "stroke-linecap": "round", opacity: kalici ? .55 : .95 });
+  $("#cizgiler").appendChild(c);
+  const uz = Math.hypot(q.x - p.x, q.y - p.y); c.setAttribute("stroke-dasharray", uz); c.setAttribute("stroke-dashoffset", uz);
+  c.animate([{ strokeDashoffset: uz }, { strokeDashoffset: 0 }], { duration: 400, fill: "forwards" });
+  return c;
+}
+function kureSec(g) {
+  if (durum !== "oyun" || kilit || asama !== 1) return;
+  const k = g.dataset.k;
+  if (!secili) { secili = k; g.classList.add("secili"); SES.tik(); geriBos(ad(k) + " seçildi. Şimdi etkileştiği ikinci küreye dokun."); return; }
+  if (secili === k) { secili = null; g.classList.remove("secili"); geriBos("Seçim kaldırıldı. İki küreye sırayla dokun."); return; }
+  const a = secili, b = k, cift = liste[adim].cift;
+  g.classList.add("secili"); kilit = true;
+  const dogru = (cift[0] === a && cift[1] === b) || (cift[0] === b && cift[1] === a);
+  if (dogru) {
+    SES.dogru(); puan += 20; puanYaz();
+    cizgiCiz(a, b, "#5fd38a", true);
+    geriBildir("iyi", "✓ Doğru bağ: <b>" + ad(cift[0]) + " ↔ " + ad(cift[1]) + "</b>");
+    adim++; setTimeout(adimGoster, 1900);
+  } else {
+    yanlisSay();
+    const c = cizgiCiz(a, b, "#ff8a7a", false);
+    setTimeout(() => { c.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 500, fill: "forwards" }).onfinish = () => c.remove(); }, 700);
+    geriBildir("kotu", "✗ " + ad(a) + " ↔ " + ad(b) + " değil. Olayı tekrar oku ve yeniden dene.");
+    setTimeout(() => { secili = null; document.querySelectorAll(".kure-g").forEach(x => x.classList.remove("secili")); kilit = false; }, 900);
+  }
+}
+
+// ---------- 3. Aşama: Atmosfer Yolculuğu ----------
+const KAT_RENK = ["#7cc7f2", "#3f8fd6", "#2b5fa8", "#1d3a78", "#0c1838"];
+function katmanKur() {
+  const s = svgEl("svg", { viewBox: "0 0 600 430", class: "ana-svg" });
+  const H = 76, alt = 400;
+  // zemin
+  const zemin = svgEl("g"); zemin.innerHTML = '<rect x="0" y="400" width="600" height="30" fill="#5cc46a"/><path d="M0 400 l60-24 40 14 60-30 50 30 40-12 60 22" fill="#4aa85a"/>'; s.appendChild(zemin);
+  KATMANLAR.forEach((ad, i) => {
+    const y = alt - (i + 1) * H;
+    const g = svgEl("g", { class: "katman-g", "data-i": i });
+    g.appendChild(svgEl("rect", { class: "zemin", x: 70, y: y + 2, width: 460, height: H - 4, rx: 12, fill: KAT_RENK[i], opacity: .92 }));
+    const t = svgEl("text", { x: 92, y: y + H / 2 + 8, fill: "#fff", "font-size": "25", "font-weight": "800" }); t.textContent = ad; g.appendChild(t);
+    const no = svgEl("text", { x: 508, y: y + H / 2 + 6, fill: "rgba(255,255,255,.7)", "font-size": "15", "font-weight": "700", "text-anchor": "end" }); no.textContent = (i + 1) + ". katman"; g.appendChild(no);
+    g.addEventListener("pointerdown", e => { e.preventDefault(); katmanSec(g); });
+    s.appendChild(g);
+  });
+  // süsler: bulut, uçak, kutup ışığı, yıldız
+  const sus = svgEl("g", { "pointer-events": "none" });
+  sus.innerHTML = '<g fill="#fff" opacity=".9"><circle cx="330" cy="352" r="10"/><circle cx="344" cy="346" r="13"/><circle cx="358" cy="353" r="9"/><rect x="322" y="352" width="44" height="10" rx="5"/></g>' +
+    '<path d="M380 278 l30 -6 l6 -8 l4 0 l-2 10 l18 -2 l4 -6 l3 0 l-1 8 l-30 8 l-6 10 l-4 0 l2 -10 l-22 4z" fill="#fff" opacity=".85"/>' +
+    '<path d="M330 172 l-10 -6 m10 6 l-4 -12 m4 12 l6 -10" stroke="#ffd45c" stroke-width="3" stroke-linecap="round" opacity=".85"/>' +
+    '<path d="M300 116 q30 -30 60 0 t60 0" stroke="#5fd38a" stroke-width="8" fill="none" opacity=".55"/><path d="M310 104 q30 -24 60 0 t50 0" stroke="#8c6ee6" stroke-width="5" fill="none" opacity=".5"/>' +
+    '<g fill="#fff"><circle cx="340" cy="40" r="1.8"/><circle cx="400" cy="56" r="1.4"/><circle cx="460" cy="36" r="1.8"/><circle cx="300" cy="62" r="1.2"/></g>';
+  s.appendChild(sus);
+  // roket
+  const r = svgEl("g", { id: "roket" });
+  r.innerHTML = '<g transform="translate(-14 -30)"><path d="M14 0 q12 12 12 34 h-24 q0-22 12-34z" fill="#fff"/><circle cx="14" cy="18" r="5" fill="#2f8fd0"/><path d="M2 26 l-8 12 h8z M26 26 l8 12 h-8z" fill="#e8811a"/><path d="M6 34 h16 l-3 6 h-10z" fill="#b3412f"/><path id="alev" d="M9 40 q5 14 10 0z" fill="#ffd45c"/></g>';
+  r.setAttribute("transform", "translate(565 405)");
+  s.appendChild(r);
+  $("#alan").appendChild(s);
+}
+function katmanAdim() {
+  gorevYaz("Bilgi " + (adim + 1) + "/" + liste.length, liste[adim].metin);
+  document.querySelectorAll(".katman-g").forEach(g => g.classList.remove("dogru", "yanlis"));
+  const r = $("#roket"); r.style.transition = "none"; r.setAttribute("transform", "translate(565 405)");
+  geriBos("Bu bilgi atmosferin hangi katmanına ait? Katmana dokun, roket oraya uçsun!");
+}
+function roketGonder(i, sonra) {
+  const r = $("#roket"), H = 76, hedefY = 400 - i * H - H / 2 + 14;
+  SES.roket();
+  const bas = { y: parseFloat((r.getAttribute("transform").match(/translate\([\d.]+ ([\d.]+)\)/) || [0, 405])[1]) };
+  const t0 = performance.now(), sure = 650;
+  const adimF = t => { const p = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - p, 3); r.setAttribute("transform", "translate(565 " + (bas.y + (hedefY - bas.y) * e).toFixed(1) + ")"); if (p < 1) requestAnimationFrame(adimF); else sonra(); };
+  requestAnimationFrame(adimF);
+}
+function katmanSec(g) {
+  if (durum !== "oyun" || kilit || asama !== 2) return;
+  kilit = true;
+  const i = +g.dataset.i, b = liste[adim];
+  roketGonder(i, () => {
+    if (i === b.k) {
+      SES.dogru(); puan += 15; puanYaz(); g.classList.add("dogru");
+      geriBildir("iyi", "✓ Doğru! Bu bilgi <b>" + KATMANLAR[i] + "</b> katmanına ait.");
+      adim++; setTimeout(adimGoster, 1700);
+    } else {
+      yanlisSay(); g.classList.add("yanlis");
+      geriBildir("kotu", "✗ " + KATMANLAR[i] + " değil. Roketi geri çağırdık, tekrar dene.");
+      setTimeout(() => { g.classList.remove("yanlis"); roketGonder(-0.35, () => { kilit = false; }); }, 900);
+    }
+  });
+}
+
+// ---------- Aşama sonu ve sonuç ----------
+function asamaBitti() {
+  durum = "bekle"; SES.bitti(); $("#ilerleme").style.width = "100%";
+  const a = ASAMALAR[asama], son = asama === ASAMALAR.length - 1;
+  pencereAc('<div class="ust-yazi">AŞAMA TAMAMLANDI 🎉</div><h3></h3><p></p><ul id="ozet"></ul><button class="btn btn-ana" type="button" id="devam"></button>');
+  $("#pencere h3").textContent = (asama + 1) + ". Aşama: " + a.ad;
+  $("#pencere p").textContent = asamaHata === 0 ? "Hiç hata yapmadın, mükemmel!" : asamaHata + " hata yaptın. Aşağıdakileri bir daha oku.";
+  const ul = $("#ozet");
+  if (asama === 0) SIRA.forEach(k => { const li = el("li"); li.innerHTML = "<b>" + ad(k) + " (" + KURELER[k].diger + "):</b> "; li.appendChild(document.createTextNode(KURELER[k].ozet)); ul.appendChild(li); });
+  else if (asama === 1) liste.forEach(x => { const li = el("li"); li.innerHTML = "<b>" + ad(x.cift[0]) + " ↔ " + ad(x.cift[1]) + ":</b> "; li.appendChild(document.createTextNode(x.metin)); ul.appendChild(li); });
+  else KATMANLAR.forEach((k, i) => { const li = el("li"); li.innerHTML = "<b>" + (i + 1) + ". " + k + ":</b> "; li.appendChild(document.createTextNode(KATMAN_BILGI.filter(x => x.k === i).map(x => x.metin).join(" "))); ul.appendChild(li); });
+  $("#devam").textContent = son ? "Sonuçları Gör 🏆" : "Sonraki Aşama ▶";
+  $("#devam").addEventListener("click", () => { pencereKapat(); if (son) bitir(); else asamaBasla(asama + 1); });
+}
+function bitir() {
+  const yildiz = hata <= 2 ? 3 : hata <= 6 ? 2 : 1;
+  const y = $("#yildizlar"); y.innerHTML = ""; for (let i = 0; i < 3; i++) y.appendChild(el("span", i < yildiz ? "" : "bos", "★"));
+  $("#sonBaslik").textContent = yildiz === 3 ? "Harika! Görev başarıyla tamamlandı! 🏆" : yildiz === 2 ? "Çok iyi, aferin! 👏" : "Görev tamam, tekrar dene! 💪";
+  $("#sonPuan").textContent = puan; $("#sonHata").textContent = hata;
+  const oz = $("#ozetKart"); oz.innerHTML = "";
+  SIRA.forEach(k => { const d = el("div"); d.appendChild(ikon(k)); const m = el("div"); m.appendChild(el("b", "", ad(k) + " · " + KURELER[k].diger)); m.appendChild(el("small", "", KURELER[k].ozet)); d.appendChild(m); oz.appendChild(d); });
+  ekranGoster("sonuc"); $("#yeniden").focus();
+}
+function basla() { puan = 0; hata = 0; puanYaz(); ekranGoster("oyun"); asamaBasla(0); }
+
+document.addEventListener("keydown", e => {
+  if (!$("#oyun").classList.contains("aktif") || !$("#katman").hidden) return;
+  const n = parseInt(e.key, 10);
+  if (asama === 0 && n >= 1 && n <= 5) { e.preventDefault(); const b = document.querySelectorAll(".kure-btn")[n - 1]; if (b && !b.disabled) tahmin(b); }
+  if (asama === 0 && (e.key === "i" || e.key === "I")) $("#yeniIpucu").click();
+  if (asama === 2 && n >= 1 && n <= 5) { e.preventDefault(); katmanSec(document.querySelector('.katman-g[data-i="' + (n - 1) + '"]')); }
+});
+$("#sesBtn").addEventListener("click", () => { sesAcik = !sesAcik; $("#sesBtn").textContent = sesAcik ? "🔊" : "🔇"; });
+$("#basla").addEventListener("click", basla);
+$("#yeniden").addEventListener("click", basla);
+hazirla();
+</script>
+</body>
+</html>
