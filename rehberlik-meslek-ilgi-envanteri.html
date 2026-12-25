@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meslek İlgi Envanteri | Yunus Emre Kız AİHL Rehberlik</title>
+<style>
+:root{--g:#164838;--g2:#1f5c48;--gold:#c99a3b;--cream:#faf6ec;--ink:#1d2a26;--mut:#5b6b65;--line:#e4dccb;
+--R:#c0603a;--I:#2f6fa3;--A:#8a4fa3;--S:#2f8f6a;--E:#c9852a;--C:#5a6b8c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 28px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:46px;height:46px;flex:0 0 46px}
+header h1{font-size:20px;margin:0;color:var(--g);line-height:1.2}
+header p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(22,72,56,.06)}
+h2{color:var(--g);margin:0 0 10px;font-size:22px}
+.lead{font-size:16px;margin:0 0 12px}
+ul.tips{padding-left:20px;margin:8px 0 16px}ul.tips li{margin:4px 0}
+.btn{appearance:none;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-p{background:var(--g);color:#fff}.btn-p:hover{background:var(--g2)}
+.btn-l{background:#fff;color:var(--g);border:2px solid var(--g)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.prog{height:10px;background:#efe7d6;border-radius:99px;overflow:hidden;margin:4px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--gold));transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.q{font-size:21px;font-weight:700;margin:22px 0 20px;min-height:64px;color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
+.opt span.e{font-size:26px;line-height:1}
+.opt:hover{border-color:var(--g);transform:translateY(-1px)}
+.opt.sel{border-color:var(--g);background:#eaf3ef}
+.opt small{font-weight:500;color:var(--mut);font-size:12px}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.linkbtn{background:none;border:0;color:var(--g);font-weight:700;cursor:pointer;font-size:15px;padding:6px 2px;font-family:inherit}
+.linkbtn[disabled]{opacity:.35;cursor:default}
+.code{display:flex;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+.code b{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;color:#fff;font-size:28px}
+.bars{margin:16px 0 6px}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar .t{height:14px;background:#f0eadc;border-radius:99px;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:99px}
+.bar .v{text-align:right;font-weight:700}
+.type{border:1px solid var(--line);border-left:6px solid;border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.type h3{margin:0 0 6px;font-size:18px}
+.type p{margin:6px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{background:#f4efe3;border-radius:99px;padding:3px 10px;font-size:13px}
+.hide{display:none}
+@media (max-width:520px){.q{font-size:18px;min-height:78px}.opt{font-size:14px;padding:12px 4px}.bar{grid-template-columns:104px 1fr 34px;font-size:13px}.card{padding:18px}}
+@media print{body{background:#fff}.noprint{display:none!important}.card{box-shadow:none;border:0;padding:0}.type{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#164838"/><circle cx="24" cy="24" r="16" fill="none" stroke="#c99a3b" stroke-width="2"/><path d="M24 10l4 14-4 14-4-14z" fill="#faf6ec"/><path d="M24 10l4 14h-8z" fill="#c99a3b"/><circle cx="24" cy="24" r="2.5" fill="#164838"/></svg>
+<div><h1>Meslek İlgi Envanteri</h1><p>Yunus Emre Kız Anadolu İmam Hatip Lisesi · Rehberlik Servisi</p></div>
+</header>
+
+<section id="intro" class="card">
+<h2>İlgilerini keşfet, yönünü bul</h2>
+<p class="lead">Bu envanterde 60 etkinlik göreceksin. Her biri için ne kadar hoşlanacağını işaretle. Sonunda ilgilerinin hangi alanlarda yoğunlaştığını ve sana uygun olabilecek meslek ve bölümleri göreceksin.</p>
+<ul class="tips">
+<li>Doğru ya da yanlış cevap yok. Yeteneğini değil, <b>ilgini</b> düşün.</li>
+<li>"Bunu yapabilir miyim?" diye değil, "Bunu yapmaktan hoşlanır mıyım?" diye sor.</li>
+<li>Çok düşünmeden, aklına ilk gelen cevabı ver. Yaklaşık 8-10 dakika sürer.</li>
+</ul>
+<div class="row"><button class="btn btn-p" id="start">Başla</button><button class="btn btn-l hide" id="resume">Kaldığım yerden devam et</button></div>
+<p class="note">Cevapların hiçbir yere gönderilmez, yalnızca kendi cihazında kalır.</p>
+</section>
+
+<section id="quiz" class="card hide" aria-live="polite">
+<div class="meta"><span id="cnt">1 / 60</span><span>Klavye: 1 · 2 · 3</span></div>
+<div class="prog"><i id="bar"></i></div>
+<p class="q" id="q"></p>
+<div class="opts" role="group" aria-label="Cevap seçenekleri">
+<button class="opt" data-v="2"><span class="e">😊</span>Hoşlanırım<small>1</small></button>
+<button class="opt" data-v="1"><span class="e">😐</span>Farketmez<small>2</small></button>
+<button class="opt" data-v="0"><span class="e">🙁</span>Hoşlanmam<small>3</small></button>
+</div>
+<div class="nav"><button class="linkbtn" id="back">← Geri</button><button class="linkbtn" id="restart1">Baştan başla</button></div>
+</section>
+
+<section id="result" class="card hide">
+<h2>Sonuçların</h2>
+<p class="lead" id="sum"></p>
+<div class="code" id="code"></div>
+<div class="bars" id="bars"></div>
+<div id="types"></div>
+<div class="type" style="border-left-color:#c99a3b">
+<h3>Şimdi ne yapabilirsin?</h3>
+<p>Öne çıkan alanlardaki meslekleri araştır, bu bölümlerin ders içeriklerine ve iş olanaklarına göz at. Mümkünse o meslekte çalışan biriyle konuş. Sonucunu sınıf rehber öğretmeninle ve okul rehberlik servisimizle paylaşarak birlikte değerlendirebilirsin.</p>
+</div>
+<p class="note">Bu envanter yönlendirme amaçlıdır; kesin bir değerlendirme ya da tanı aracı değildir. Meslek seçiminde ilgilerin yanında yeteneklerin, değerlerin, akademik başarın ve imkânların da önemlidir.</p>
+<div class="row noprint" style="margin-top:14px"><button class="btn btn-p" id="print">Yazdır / PDF olarak kaydet</button><button class="btn btn-l" id="restart2">Yeniden çöz</button></div>
+</section>
+
+<p class="note" style="text-align:center">Holland'ın mesleki ilgi kuramı (RIASEC) temel alınarak okulumuz için hazırlanmıştır.</p>
+</div>
+
+<script>
+const T={
+R:{ad:"Gerçekçi",renk:"var(--R)",ozet:"Elleriyle, aletlerle, makinelerle, canlılarla ve doğayla çalışmayı seversin. Somut, pratik ve sonucu görülebilen işlerden keyif alırsın.",ortam:"Atölye, laboratuvar, şantiye, tarla, klinik ya da açık hava gibi hareketli ve uygulamalı ortamlar.",meslek:["Makine Mühendisliği","Elektrik-Elektronik Mühendisliği","İnşaat Mühendisliği","Ziraat Mühendisliği","Gıda Mühendisliği","Veteriner Hekimlik","Fizyoterapi ve Rehabilitasyon","Orman Mühendisliği","Pilotaj","Biyomedikal Cihaz Teknolojisi"]},
+I:{ad:"Araştırıcı",renk:"var(--I)",ozet:"Meraklısın; sorular sormayı, olayların nedenini bulmayı, analiz etmeyi ve bilimsel düşünmeyi seversin.",ortam:"Araştırma merkezi, hastane, laboratuvar, üniversite ve teknoloji şirketleri gibi düşünmeye ve sorgulamaya dayalı ortamlar.",meslek:["Tıp","Eczacılık","Diş Hekimliği","Moleküler Biyoloji ve Genetik","Fizik","Kimya","Matematik","Bilgisayar Mühendisliği","İstatistik","Psikoloji"]},
+A:{ad:"Sanatçı",renk:"var(--A)",ozet:"Yaratıcısın; kendini özgün biçimde ifade etmeyi, tasarlamayı ve hayal gücünü kullanmayı seversin.",ortam:"Tasarım ofisi, stüdyo, atölye, yayınevi, medya kuruluşu gibi esnek ve yaratıcılığa açık ortamlar.",meslek:["Grafik Tasarım","Geleneksel Türk Sanatları","İç Mimarlık","Mimarlık","Radyo, Televizyon ve Sinema","Yeni Medya ve İletişim","Türk Dili ve Edebiyatı","Müzik","Moda ve Tekstil Tasarımı","Görsel Sanatlar Öğretmenliği"]},
+S:{ad:"Sosyal",renk:"var(--S)",ozet:"İnsanlarla birlikte olmayı, onlara yardım etmeyi, öğretmeyi ve destek olmayı seversin. Empati ve iletişim güçlü yanlarındır.",ortam:"Okul, hastane, danışmanlık merkezi, sivil toplum kuruluşu gibi insanlarla iç içe ortamlar.",meslek:["Öğretmenlik","Rehberlik ve Psikolojik Danışmanlık","Hemşirelik","Ebelik","Sosyal Hizmet","İlahiyat","Çocuk Gelişimi","Beslenme ve Diyetetik","Dil ve Konuşma Terapisi","Odyoloji"]},
+E:{ad:"Girişimci",renk:"var(--E)",ozet:"Liderlik etmeyi, insanları ikna etmeyi, fikirlerini savunmayı ve sorumluluk almayı seversin. Hedef odaklı ve cesursun.",ortam:"Şirket, kamu kurumu, hukuk bürosu, medya ve ticaret gibi rekabetçi, karar almanın önemli olduğu ortamlar.",meslek:["İşletme","Hukuk","Uluslararası İlişkiler","Siyaset Bilimi ve Kamu Yönetimi","Ekonomi","Halkla İlişkiler ve Reklamcılık","Gazetecilik","Turizm İşletmeciliği","Uluslararası Ticaret ve Lojistik","Girişimcilik"]},
+C:{ad:"Düzenli",renk:"var(--C)",ozet:"Düzeni, planlı çalışmayı ve açık kuralları seversin. Ayrıntılara dikkat eder, verileri titizlikle takip edersin.",ortam:"Banka, muhasebe bürosu, kamu kurumu, arşiv ve ofis gibi düzenli, sistemli ortamlar.",meslek:["Muhasebe ve Finans Yönetimi","Bankacılık ve Finans","Maliye","Aktüerya","Bilgi ve Belge Yönetimi","Sağlık Yönetimi","Bilgisayar Programcılığı","Büro Yönetimi","Vergi ve Denetim","Kütüphanecilik"]}
+};
+const M={
+R:["Bozulan bir ev aletini kurcalayıp onarmaya çalışmak","Bahçede fide dikip bitkilerin bakımını üstlenmek","Bir mobilyayı kurulum şemasına bakarak tek başına monte etmek","Laboratuvarda aletleri kullanarak bir deney düzeneği kurmak","Bir bilgisayarın parçalarını söküp yeniden takmak","Ahşap, seramik ya da dikiş gibi el becerisi isteyen işler yapmak","Hayvanların beslenme, tedavi ve barınma işleriyle ilgilenmek","Bir binanın elektrik ya da su tesisatının nasıl döşendiğini incelemek","Açık havada, hareket hâlinde çalışılan bir işte görev almak","Bir robot ya da maket aracı yapıp çalışır hâle getirmek"],
+I:["Bir hastalığın nasıl yayıldığını anlatan bilimsel yazılar okumak","Bir matematik problemini farklı yollarla çözmeye çalışmak","Mikroskopla hücreleri ve küçük canlıları incelemek","Bir olayın nedenlerini araştırıp verilere dayanarak açıklamak","Uzay, gezegenler ve yıldızlarla ilgili belgeseller izlemek","Bir deney tasarlayıp sonuçlarını tablo ve grafiklerle yorumlamak","Bir bilgisayar programının neden hata verdiğini bulmaya çalışmak","İlaçların vücutta nasıl etki ettiğini öğrenmek","Tarihî bir olayı farklı kaynaklardan karşılaştırarak incelemek","Zekâ ve mantık bulmacalarıyla uğraşmak"],
+A:["Resim, hat, ebru ya da tezhip gibi bir sanatla uğraşmak","Bir hikâye, şiir ya da senaryo yazmak","Bir müzik aleti çalmak ya da bir koroda yer almak","Bir afiş, logo veya sosyal medya görseli tasarlamak","Bir tiyatro oyununda rol almak ya da sahneyi hazırlamak","Fotoğraf ya da kısa film çekip kurgulamak","Bir odanın dekorasyonunu ve renk düzenini planlamak","Kıyafet, takı ya da aksesuar tasarlamak","Bir sergide ya da müzede eserleri uzun uzun incelemek","Bir podcast ya da video için yaratıcı bir fikir geliştirmek"],
+S:["Arkadaşlarına anlamadıkları bir konuyu anlatmak","Sıkıntısı olan birini sabırla dinleyip destek olmak","Küçük çocuklarla etkinlik yapıp onlara bir şey öğretmek","Bir yardım kampanyasında gönüllü olarak çalışmak","Hastaların ya da yaşlıların bakımına yardımcı olmak","Okula yeni gelen bir öğrencinin uyum sağlamasına yardım etmek","Bir grup tartışmasında herkesin fikrini söylemesini sağlamak","İnsanları sağlıklı yaşam konusunda bilinçlendirmek","Bir derneğin ya da vakfın sosyal projesinde görev almak","Anlaşmazlık yaşayan iki arkadaşın arasını bulmak"],
+E:["Okulda bir kulübe ya da öğrenci meclisine başkanlık etmek","Kendi ürününü hazırlayıp satacağın küçük bir iş kurmak","Bir projeyi planlayıp ekip üyelerine görev dağıtmak","Bir fikri insanlara ikna edici biçimde sunmak","Bir münazarada kendi tarafını savunmak","Okul kermesinde satış ve tanıtım işlerini üstlenmek","Bir etkinlik için sponsor ya da destekçi bulmak","Bir markanın reklam ve pazarlama planını düşünmek","Zor bir anda sorumluluğu üstlenip grubu yönlendirmek","Bir pazarlıkta en iyi anlaşmayı yapmaya çalışmak"],
+C:["Bir etkinliğin bütçesini ve harcamalarını tabloda takip etmek","Kitapları, dosyaları ya da belgeleri belli bir sisteme göre düzenlemek","Bir formdaki bilgilerin doğru ve eksiksiz olduğunu kontrol etmek","Haftalık bir çalışma programı hazırlayıp ona uymak","Bilgisayarda tablo ve listelere veri girmek","Bir yazıdaki yazım ve noktalama hatalarını düzeltmek","Bir kurumun kayıt ve arşiv işlerini yürütmek","Kurallara ve talimatlara uyarak adım adım çalışmak","Sınıfın ödev ya da etkinlik çizelgesini tutmak","Bir mağazanın stok ve sipariş takibini yapmak"]
+};
+// sabit karışık sıra (her 6 maddede her türden bir madde)
+const ORDER=[];(function(){const keys=["R","I","A","S","E","C"];let s=20261225;const rnd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+for(let i=0;i<10;i++){const k=keys.slice();for(let j=k.length-1;j>0;j--){const r=Math.floor(rnd()*(j+1));[k[j],k[r]]=[k[r],k[j]]}k.forEach(t=>ORDER.push([t,i]))}})();
+const N=ORDER.length,KEY="yeaihl-mie-v1";let A=new Array(N).fill(null),pos=0;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({A,pos}))}catch(e){}};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.A)&&d.A.length===N)return d}catch(e){}return null};
+const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+function show(id){["intro","quiz","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));try{window.scrollTo(0,0)}catch(e){}}
+function render(){const [t,i]=ORDER[pos];$("q").textContent=M[t][i];$("cnt").textContent=(pos+1)+" / "+N;$("bar").style.width=(A.filter(x=>x!==null).length/N*100)+"%";
+document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel",A[pos]!==null&&+b.dataset.v===A[pos]));$("back").disabled=pos===0}
+function answer(v){A[pos]=v;save();if(pos<N-1){pos++;render()}else finish()}
+function finish(){const sc={R:0,I:0,A:0,S:0,E:0,C:0};ORDER.forEach(([t],k)=>sc[t]+=A[k]||0);
+const sorted=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);const top=sorted.slice(0,3);const max=20;
+$("code").innerHTML=top.map(k=>`<b style="background:${T[k].renk}" title="${T[k].ad}">${k}</b>`).join("");
+const spread=sc[sorted[0]]-sc[sorted[5]];
+$("sum").innerHTML=spread<=3?`İlgilerin birçok alana dengeli biçimde dağılmış görünüyor. Bu, farklı alanlarda mutlu olabileceğin anlamına gelebilir; öne çıkan ilk üç alandan başlayarak araştırabilirsin.`:`İlgilerin en çok <b>${T[top[0]].ad}</b>, ardından <b>${T[top[1]].ad}</b> ve <b>${T[top[2]].ad}</b> alanlarında yoğunlaşıyor. Holland ilgi kodun: <b>${top.join("")}</b>.`;
+$("bars").innerHTML=sorted.map(k=>`<div class="bar"><span>${T[k].ad} (${k})</span><div class="t"><i style="width:${sc[k]/max*100}%;background:${T[k].renk}"></i></div><span class="v">${sc[k]}</span></div>`).join("");
+$("types").innerHTML=top.map((k,n)=>`<div class="type" style="border-left-color:${T[k].renk}"><h3 style="color:${T[k].renk}">${n+1}. ${T[k].ad} (${k})</h3><p>${T[k].ozet}</p><p><b>Sevebileceğin çalışma ortamları:</b> ${T[k].ortam}</p><p><b>İnceleyebileceğin bölüm ve meslekler:</b></p><div class="tags">${T[k].meslek.map(m=>`<span>${m}</span>`).join("")}</div></div>`).join("");
+$("bar").style.width="100%";clear();show("result")}
+$("start").onclick=()=>{A=new Array(N).fill(null);pos=0;save();show("quiz");render()};
+$("resume").onclick=()=>{show("quiz");render()};
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.v));
+$("back").onclick=()=>{if(pos>0){pos--;save();render()}};
+const restart=()=>{clear();A=new Array(N).fill(null);pos=0;$("resume").classList.add("hide");show("intro")};
+$("restart1").onclick=()=>{if(confirm("Tüm cevapların silinecek. Baştan başlamak istiyor musun?"))restart()};
+$("restart2").onclick=restart;$("print").onclick=()=>window.print();
+document.addEventListener("keydown",e=>{if($("quiz").classList.contains("hide"))return;const m={"1":2,"2":1,"3":0}[e.key];if(m!==undefined){e.preventDefault();answer(m)}else if(e.key==="Backspace"&&pos>0){e.preventDefault();pos--;render()}});
+(function(){const d=load();if(d&&d.A.some(x=>x!==null)){A=d.A;pos=Math.min(d.pos,N-1);$("resume").classList.remove("hide")}})();
+</script>
+</body>
+</html>
